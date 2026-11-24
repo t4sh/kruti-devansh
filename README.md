@@ -2,16 +2,38 @@
 
 Private Windows distribution for the Kruti Devansh fonts.
 
-## Download v0.0.2
+## Get the current package from Git
 
-Sign in to GitHub with access to this repository. The ZIP contains 277 individual
-TrueType fonts under `TTF/` and the seven-style Kruti Devansh 050 collection under
-`TTC/`. [Download the v0.0.2 Windows font ZIP](https://github.com/t4sh/kruti-devansh/releases/download/v0.0.2/Kruti-Devansh-v0.0.2-Windows-fonts.zip)
+In your Windows checkout, update the published fonts and open the offline report
+from PowerShell:
+
+```powershell
+git pull --ff-only
+Start-Process .\reports\completeness\index.html
+```
+
+For a first checkout, run `git clone https://github.com/t4sh/kruti-devansh.git`
+and open the `kruti-devansh` directory. Sign in with an account that has access.
+
+| What to test | Where to find it |
+| --- | --- |
+| Latest stable release | [current/TTF](current/TTF) and [current/TTC](current/TTC) |
+| Published Windows review cuts | [previews](previews), one directory per release tag |
+| Per-face grades and character gaps | [Offline report index](reports/completeness/index.html) |
+| Visual comparisons and editable Word test lines | [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2) |
+
+Each package includes the source release in `RELEASE.txt`, per-font SHA-256
+checksums in `SHA256SUMS`, and any review notes from its ZIP. The sync workflow
+follows [GitHub’s latest stable release](https://github.com/t4sh/kruti-devansh/releases/latest)
+for `current/`. It refreshes the fonts and grades on release publication or
+edits, and checks every six hours for missed updates. To trigger a check
+immediately, run **Sync Windows package** in the Actions tab.
 
 ## Install on Windows
 
-1. Right-click the downloaded ZIP in File Explorer, choose **Extract All**, and
-   open the extracted folder.
+1. For a Git checkout, open the selected `TTF/` or `TTC/` folder. For a release
+   ZIP, right-click it in File Explorer, choose **Extract All**, and open the
+   extracted folder.
 2. Close Word and any other apps using Kruti Devansh. If you are replacing an
    earlier version, remove the older copies under **Settings → Personalization
    → Fonts** before installing the new files.

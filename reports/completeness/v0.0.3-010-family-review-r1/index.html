@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kruti Devansh completeness</title>
+    <style>:root {
+  color-scheme: light;
+  --ink: #1f2420;
+  --muted: #656c65;
+  --line: #dedfd8;
+  --paper: #f4f3ed;
+  --card: #fffefa;
+  --green: #286442;
+  --amber: #8a590e;
+  --red: #9b3831;
+  --soft-green: #e6f1e8;
+  --soft-amber: #f6eddc;
+  --soft-red: #f7e5e1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 15px/1.5 Inter, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 1240px;
+  margin: auto;
+  padding: 44px 28px 72px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 24px;
+  padding: 0 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(32px, 5vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+
+header p {
+  max-width: 450px;
+  margin: 0;
+  color: var(--muted);
+}
+
+.meta {
+  padding: 18px 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.metric {
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.metric strong {
+  display: block;
+  font-size: 28px;
+  letter-spacing: -0.04em;
+}
+
+.metric span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+
+.tools input,
+.tools select {
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #c8cbc2;
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font: inherit;
+}
+
+.tools input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.tools select {
+  min-width: 172px;
+}
+
+.count {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.table-wrap {
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+th,
+td {
+  padding: 13px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: #f8f7f1;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+td.face {
+  min-width: 270px;
+  font-weight: 650;
+}
+
+.style {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+td.code {
+  color: var(--muted);
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 12px;
+}
+
+.score {
+  min-width: 150px;
+}
+
+.bar {
+  height: 6px;
+  margin-top: 7px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #e9e9e2;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--green);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge.complete {
+  background: var(--soft-green);
+  color: var(--green);
+}
+
+.badge.near-complete,
+.badge.partial {
+  background: var(--soft-amber);
+  color: var(--amber);
+}
+
+.badge.limited {
+  background: var(--soft-red);
+  color: var(--red);
+}
+
+details {
+  margin-top: 26px;
+  padding: 18px 20px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+details p,
+details li {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+details code {
+  font-family: "SFMono-Regular", Consolas, monospace;
+}
+
+footer {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  main {
+    padding: 28px 16px 52px;
+  }
+
+  header {
+    display: block;
+  }
+
+  header p {
+    margin-top: 14px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .tools {
+    flex-wrap: wrap;
+  }
+
+  .count {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  th,
+  td {
+    padding: 11px 12px;
+  }
+}
+</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">Font inventory · private Windows package</p>
+          <h1>Completeness<br>by face</h1>
+        </div>
+        <p>
+          Structural coverage results for this published TTF snapshot, scored
+          against the project's declared modern Hindi and rupee coverage.
+        </p>
+      </header>
+      <p class="meta" id="meta"></p>
+      <section class="summary" id="summary" aria-label="Coverage summary"></section>
+      <div class="tools">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search face or style"
+          aria-label="Search font faces"
+        >
+        <select id="grade-filter" aria-label="Filter by grade">
+          <option value="">All grades</option>
+          <option>Complete</option>
+          <option>Near complete</option>
+          <option>Partial</option>
+          <option>Limited</option>
+        </select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Font face</th>
+              <th>Core completeness</th>
+              <th>Grade</th>
+              <th>Extended Devanagari</th>
+              <th>Missing core</th>
+              <th>Empty core outlines</th>
+              <th>Joiner controls missing</th>
+              <th>Extra symbols mapped</th>
+            </tr>
+          </thead>
+          <tbody id="faces"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>How the grade is calculated</summary>
+        <p id="scope"></p>
+        <p id="scoring"></p>
+        <ul id="grades"></ul>
+        <p id="limits"></p>
+      </details>
+      <footer>
+        Generated from the font files in <code id="source"></code>. Hashes and
+        per-character evidence are included in the adjacent JSON file.
+      </footer>
+    </main>
+    <script id="report-data" type="application/json">{"title": "Kruti Devansh font completeness", "snapshot": "v0.0.3-010-family-review-r1", "source": "v0.0.3-010-family-review-r1 Windows package TTFs", "method": {"scope": "Quolans REQUIRED_MODERN_HINDI plus the required Indian rupee sign. This is the basis of each completeness grade. Additional assigned code points in U+0900–U+097F are measured as extended coverage and are not required for a Complete core grade.", "required_controls": ["U+200C ‌", "U+200D ‍"], "unicode_data_version": "15.0.0", "supplemental_symbols": ["U+002A *", "U+00F7 ÷", "U+25CC ◌"], "extended_codepoints": ["U+0900 ऀ", "U+0904 ऄ", "U+090C ऌ", "U+090E ऎ", "U+0912 ऒ", "U+0934 ऴ", "U+093A ऺ", "U+093B ऻ", "U+0944 ॄ", "U+0946 ॆ", "U+094A ॊ", "U+094E ॎ", "U+094F ॏ", "U+0950 ॐ", "U+0951 ॑", "U+0952 ॒", "U+0953 ॓", "U+0954 ॔", "U+0955 ॕ", "U+0956 ॖ", "U+0957 ॗ", "U+0960 ॠ", "U+0961 ॡ", "U+0962 ॢ", "U+0963 ॣ", "U+0971 ॱ", "U+0972 ॲ", "U+0973 ॳ", "U+0974 ॴ", "U+0975 ॵ", "U+0976 ॶ", "U+0977 ॷ", "U+0978 ॸ", "U+0979 ॹ", "U+097A ॺ", "U+097B ॻ", "U+097C ॼ", "U+097D ॽ", "U+097E ॾ", "U+097F ॿ"], "required_codepoints": ["U+0901 ँ", "U+0902 ं", "U+0903 ः", "U+0905 अ", "U+0906 आ", "U+0907 इ", "U+0908 ई", "U+0909 उ", "U+090A ऊ", "U+090B ऋ", "U+090D ऍ", "U+090F ए", "U+0910 ऐ", "U+0911 ऑ", "U+0913 ओ", "U+0914 औ", "U+0915 क", "U+0916 ख", "U+0917 ग", "U+0918 घ", "U+0919 ङ", "U+091A च", "U+091B छ", "U+091C ज", "U+091D झ", "U+091E ञ", "U+091F ट", "U+0920 ठ", "U+0921 ड", "U+0922 ढ", "U+0923 ण", "U+0924 त", "U+0925 थ", "U+0926 द", "U+0927 ध", "U+0928 न", "U+0929 ऩ", "U+092A प", "U+092B फ", "U+092C ब", "U+092D भ", "U+092E म", "U+092F य", "U+0930 र", "U+0931 ऱ", "U+0932 ल", "U+0933 ळ", "U+0935 व", "U+0936 श", "U+0937 ष", "U+0938 स", "U+0939 ह", "U+093C ़", "U+093D ऽ", "U+093E ा", "U+093F ि", "U+0940 ी", "U+0941 ु", "U+0942 ू", "U+0943 ृ", "U+0945 ॅ", "U+0947 े", "U+0948 ै", "U+0949 ॉ", "U+094B ो", "U+094C ौ", "U+094D ्", "U+0958 क़", "U+0959 ख़", "U+095A ग़", "U+095B ज़", "U+095C ड़", "U+095D ढ़", "U+095E फ़", "U+095F य़", "U+0964 ।", "U+0965 ॥", "U+0966 ०", "U+0967 १", "U+0968 २", "U+0969 ३", "U+096A ४", "U+096B ५", "U+096C ६", "U+096D ७", "U+096E ८", "U+096F ९", "U+0970 ॰", "U+20B9 ₹"], "scoring": "Each required Hindi or rupee code point counts when the best Unicode cmap maps it to a non-empty TrueType outline. The score is the percentage covered. Missing joiner control mappings and supplemental symbols are reported outside the score.", "grades": {"Complete": "100%", "Near complete": "95%–99.9%", "Partial": "80%–94.9%", "Limited": "Below 80%"}, "limits": "This structural check measures the project's required modern Hindi coverage. It does not test shaping, visual correctness, application rendering, embedding, or copy-and-paste behavior. Separate Windows review records and manual testing remain the source for those checks."}, "summary": {"fonts": 7, "grade_counts": {"Complete": 7, "Near complete": 0, "Partial": 0, "Limited": 0}, "average_score": 100.0, "average_extended_score": 100.0, "missing_control_mappings": 0, "supplemental_symbol_mappings": 21}, "faces": [{"file": "Kruti-Devansh-010-Bold-Italic.ttf", "family": "Kruti Devansh 010", "style": "Bold Italic", "sha256": "fca009aa02268d7a695f4c5f085c4a775752cdbbb087e4c8850a04b6404d03ff", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 330, "outline_count": 322}, {"file": "Kruti-Devansh-010-Bold.ttf", "family": "Kruti Devansh 010", "style": "Bold", "sha256": "73ddd6dd56b2c61d8daef42f9915d45a2fa22e31c6832e5fdce13b41e4c53033", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 328, "outline_count": 322}, {"file": "Kruti-Devansh-010-Condensed.ttf", "family": "Kruti Devansh 010 Condensed", "style": "Regular", "sha256": "b656c893ae8192f94af528a5aa7b8e59754c10f1a8360431d40cb1c9668ce957", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 330, "outline_count": 322}, {"file": "Kruti-Devansh-010-Italic.ttf", "family": "Kruti Devansh 010", "style": "Italic", "sha256": "e89cec533f6e4f57139611f826f02fc71d0bae8dad3969f67b4ebddaea190bc5", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 330, "outline_count": 322}, {"file": "Kruti-Devansh-010-Regular.ttf", "family": "Kruti Devansh 010", "style": "Regular", "sha256": "543fa611ff7c47ea4c12065da1b0c73c56b7fedf67dc1c99c096263c89e17045", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 282, "outline_count": 279}, {"file": "Kruti-Devansh-010-Thin.ttf", "family": "Kruti Devansh 010 Thin", "style": "Regular", "sha256": "8b4a266798ede41e3217c76d2f20372845a32c4b5950b5886eff8e145798ed23", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 330, "outline_count": 322}, {"file": "Kruti-Devansh-010-Wide.ttf", "family": "Kruti Devansh 010 Wide", "style": "Regular", "sha256": "506fcf0afa45bf2e9d842dff946bfeb1103ded3745843ec2199a06d041442a68", "grade": "Complete", "score": 100.0, "covered": 89, "required": 89, "missing_codepoints": [], "blank_codepoints": [], "missing_control_codepoints": [], "supplemental_symbols_present": [42, 247, 9676], "extended_covered": 40, "extended_required": 40, "extended_score": 100.0, "extended_missing_codepoints": [], "extended_blank_codepoints": [], "glyph_count": 282, "outline_count": 279}]}</script>
+    <script>const report = JSON.parse(document.querySelector("#report-data").textContent);
+const select = (selector) => document.querySelector(selector);
+
+function formatCodepoints(values) {
+  if (!values.length) return "—";
+
+  return values
+    .map((value) => {
+      if (Number.isInteger(value)) {
+        return `U+${value.toString(16).toUpperCase().padStart(4, "0")}`;
+      }
+
+      return value.split(" ")[0];
+    })
+    .join(", ");
+}
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function gradeClass(grade) {
+  return grade.toLowerCase().replaceAll(" ", "-");
+}
+
+function renderSummary() {
+  const summary = report.summary;
+  select("#meta").textContent =
+    `${report.snapshot} · ${summary.fonts} fonts · ` +
+    `Unicode ${report.method.unicode_data_version}`;
+  select("#source").textContent = report.source;
+
+  const metrics = [
+    [summary.fonts, "font faces checked"],
+    [summary.grade_counts.Complete, "complete at 100%"],
+    [`${summary.average_score}%`, "average core coverage"],
+    [summary.missing_control_mappings, "missing joiner mappings"],
+  ];
+
+  select("#summary").innerHTML = metrics
+    .map(
+      ([value, label]) =>
+        `<div class="metric"><strong>${value}</strong>` +
+        `<span>${label}</span></div>`,
+    )
+    .join("");
+
+  select("#scope").textContent = report.method.scope;
+  select("#scoring").textContent = report.method.scoring;
+  select("#limits").textContent = report.method.limits;
+  select("#grades").innerHTML = Object.entries(report.method.grades)
+    .map(([label, range]) => `<li><strong>${label}</strong> · ${range}</li>`)
+    .join("");
+}
+
+function renderFaces() {
+  const query = select("#search").value.trim().toLocaleLowerCase();
+  const selectedGrade = select("#grade-filter").value;
+  const faces = report.faces.filter((face) => {
+    const name = `${face.file} ${face.family} ${face.style}`.toLocaleLowerCase();
+    return name.includes(query) && (!selectedGrade || face.grade === selectedGrade);
+  });
+
+  select("#count").textContent = `${faces.length} of ${report.summary.fonts} faces`;
+  select("#faces").innerHTML = faces.map(renderFace).join("");
+}
+
+function renderFace(face) {
+  return `
+    <tr>
+      <td class="face">
+        ${escapeHtml(face.family)}
+        <span class="style">${escapeHtml(face.style)}</span>
+        <div class="code">${escapeHtml(face.file)}</div>
+      </td>
+      <td class="score">
+        ${face.score}%
+        <div class="bar"><i style="width:${face.score}%"></i></div>
+      </td>
+      <td><span class="badge ${gradeClass(face.grade)}">${escapeHtml(face.grade)}</span></td>
+      <td class="score">
+        ${face.extended_score}%
+        <div class="bar"><i style="width:${face.extended_score}%"></i></div>
+        <div class="code">${face.extended_covered}/${face.extended_required} code points</div>
+      </td>
+      <td class="code">${escapeHtml(formatCodepoints(face.missing_codepoints))}</td>
+      <td class="code">${escapeHtml(formatCodepoints(face.blank_codepoints))}</td>
+      <td class="code">${escapeHtml(formatCodepoints(face.missing_control_codepoints))}</td>
+      <td class="code">${escapeHtml(formatCodepoints(face.supplemental_symbols_present))}</td>
+    </tr>`;
+}
+
+select("#search").addEventListener("input", renderFaces);
+select("#grade-filter").addEventListener("change", renderFaces);
+renderSummary();
+renderFaces();
+</script>
+  </body>
+</html>

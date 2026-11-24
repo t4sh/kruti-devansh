@@ -1,0 +1,8 @@
+﻿Style,Expected Word family,Expected Word style,Expected PDF font,Observed Word family and style,Style after reopening DOCX,Actual embedded PDF font,Copied भारत,Copied हिन्दी,Copied मनुष्य,Copied ₹१२३.४५,PDF filename,Result,Notes
+Regular,Kruti Devansh 050,Regular,KrutiDevansh050-Regular,,,,,,,,,,
+Bold,Kruti Devansh 050,Bold,KrutiDevansh050-Bold,,,,,,,,,,
+Italic,Kruti Devansh 050,Italic,KrutiDevansh050-Italic,,,,,,,,,,
+Bold Italic,Kruti Devansh 050,Bold Italic,KrutiDevansh050-BoldItalic,,,,,,,,,,
+Thin,Kruti Devansh 050 Thin,Regular,KrutiDevansh050-Thin,,,,,,,,,,
+Condensed,Kruti Devansh 050 Condensed,Regular,KrutiDevansh050-Condensed,,,,,,,,,,
+Wide,Kruti Devansh 050 Wide,Regular,KrutiDevansh050-Wide,,,,,,,,,,

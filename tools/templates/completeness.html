@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kruti Devansh completeness</title>
+    <style>{{REPORT_CSS}}</style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div>
+          <p class="eyebrow">Font inventory · private Windows package</p>
+          <h1>Completeness<br>by face</h1>
+        </div>
+        <p>
+          Structural coverage results for this published TTF snapshot, scored
+          against the project's declared modern Hindi and rupee coverage.
+        </p>
+      </header>
+      <p class="meta" id="meta"></p>
+      <section class="summary" id="summary" aria-label="Coverage summary"></section>
+      <div class="tools">
+        <input
+          id="search"
+          type="search"
+          placeholder="Search face or style"
+          aria-label="Search font faces"
+        >
+        <select id="grade-filter" aria-label="Filter by grade">
+          <option value="">All grades</option>
+          <option>Complete</option>
+          <option>Near complete</option>
+          <option>Partial</option>
+          <option>Limited</option>
+        </select>
+        <span class="count" id="count"></span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Font face</th>
+              <th>Core completeness</th>
+              <th>Grade</th>
+              <th>Extended Devanagari</th>
+              <th>Missing core</th>
+              <th>Empty core outlines</th>
+              <th>Joiner controls missing</th>
+              <th>Extra symbols mapped</th>
+            </tr>
+          </thead>
+          <tbody id="faces"></tbody>
+        </table>
+      </div>
+      <details>
+        <summary>How the grade is calculated</summary>
+        <p id="scope"></p>
+        <p id="scoring"></p>
+        <ul id="grades"></ul>
+        <p id="limits"></p>
+      </details>
+      <footer>
+        Generated from the font files in <code id="source"></code>. Hashes and
+        per-character evidence are included in the adjacent JSON file.
+      </footer>
+    </main>
+    <script id="report-data" type="application/json">{{REPORT_DATA}}</script>
+    <script>{{REPORT_JS}}</script>
+  </body>
+</html>

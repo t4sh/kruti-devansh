@@ -1,0 +1,13 @@
+﻿Private Kruti Devansh 010 family review
+
+Bold uses the revised 011 outlines from the source-backed upright weight.
+Wide is a new 125% width adaptation of 010 Regular.
+
+Close Word and remove the earlier 010 TTC or TTFs before installing.
+Install either the seven-style TTC or the individual TTFs for each pass.
+In Word, check 010 Bold via the Bold control on Kruti Devansh 010.
+Check 010 Wide under Kruti Devansh 010 Wide, with Regular selected.
+Compare both with 010 Regular at 12 and 24 pt using Test-text.txt.
+Save and reopen the DOCX, export a tagged Standard PDF, then copy
+each test line from Chrome into Notepad. Record style selection,
+embedded font and copy-back in 010-review.csv.
