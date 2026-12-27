@@ -1,0 +1,26 @@
+﻿Kruti Devansh · Private Windows test · Vowel spacing review r1
+
+34 faces have new positioning. The glyph outlines and base widths are unchanged.
+Use Test-text.txt at 12, 24 and 72 pt in Word. In 080, 140, 160 and 180, compare
+the two upright strokes in घा and मा. In 730, 732 and 734, compare भा and मा.
+In the marked examples, check the gaps around the vowel and nasal marks.
+Compare the four 080 faces with 080-ghaas.png. The older 010 and 050 corrections
+are included. Close Word and remove older copies of the test families before
+installing these files. The family and style names are unchanged.
+
+All 279 faces retain the approved ₹ outlines. Windows and Word testing is pending.
+TTF contains every face. The 49 TTCs cover 238 of those same faces.
+The other 41 faces are available as individual TTFs only.
+
+1. Use one format per family. For all 279 faces in one pass, use TTF only.
+2. Open Test-text.txt and copy the lines to Word. Try 12 pt and 24 pt,
+   then enlarge the amounts to check ₹ next to र, २ and ०. Compare the
+   outlines with Rupee-review.html in your browser.
+3. Save and reopen the DOCX. Check the selected family and style. Export
+   a tagged PDF, verify the embedded PostScript name, then copy the text
+   from the PDF to Notepad and check it against the original.
+4. Save a separate copy of Windows-review.csv for TTF results. For a TTC
+   pass, switch formats for the relevant families and use TTC-review.csv.
+   It lists Word family and style names for the collection members.
+
+Keep these files and test results private.

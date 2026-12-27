@@ -2,27 +2,28 @@
 
 Private Windows distribution for the Kruti Devansh fonts.
 
-## Test the 010 and 050 corrections on Windows
+## Test vowel spacing on Windows
 
-Run these commands from your Windows checkout on `main` in PowerShell.
+From your checkout on `main`, run these commands in PowerShell.
 
 ```powershell
 git pull --ff-only
-$package = ".\previews\v0.0.3-vocalic-rr-review-r1"
+$package = ".\previews\v0.0.3-vowel-spacing-review-r1"
 Invoke-Item "$package\TTF"
 Invoke-Item "$package\Test-text.txt"
 ```
 
-Check `ॾॄ` in 010 Regular, 010 Wide and all seven 050 styles. The vowel sign
-should sit below the horizontal bar. In 050, check that it also clears the
-nukta in `ऴॄ`. The new gap is 12 font units. The outlines and widths are unchanged.
+The [vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r1) updates
+34 faces and preserves the earlier ₹ and vocalic RR corrections. Compare
+घास with मा in all 080, 140, 160 and 180 styles. Test भारत in 730, 732 and
+734 Regular. The package includes a [before and after comparison](previews/v0.0.3-vowel-spacing-review-r1/080-ghaas.png)
+and [Word test lines](previews/v0.0.3-vowel-spacing-review-r1/Test-text.txt)
+for the remaining marks and conjuncts.
 
-The [vocalic RR preview](previews/v0.0.3-vocalic-rr-review-r1) includes all 279
-individual TTFs. For a separate collection test, the 49 TTCs cover 238 of
-the same faces. The remaining 41 are TTF-only. Use one format per family.
-Copy the test lines into Word and compare `₹ २०` and `₹१००` with
-`Rupee-review.html` in the package. The [offline completeness report](reports/completeness/v0.0.3-vocalic-rr-review-r1/index.html)
-lists the Unicode and outline checks for each face.
+Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
+faces. The remaining 41 are TTF-only. Use one format per family.
+The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r1/index.html)
+lists the Unicode and outline checks for each face. Windows sign-off is pending.
 
 ## Get the current package from Git
 
