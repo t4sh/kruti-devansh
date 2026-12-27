@@ -1,0 +1,24 @@
+﻿Kruti Devansh · Private Windows test · Vocalic RR review r1
+
+In 010 Regular, 010 Wide and all seven 050 styles, check that ॄ clears
+the bottom bar in ॾॄ. In 050, also check that ॄ sits below the dot in ऴॄ.
+The two spellings ऴॄ and ऴॄ should look identical. Try 12, 24 and 72 pt.
+The nine revised fonts keep their earlier names. Close Word and remove
+older copies of the test families before installing these files.
+
+All 279 faces retain the approved ₹ outlines. Windows and Word testing is pending.
+TTF contains every face. The 49 TTCs cover 238 of those same faces.
+The other 41 faces are available as individual TTFs only.
+
+1. Use one format per family. For all 279 faces in one pass, use TTF only.
+2. Open Test-text.txt and copy the lines to Word. Try 12 pt and 24 pt,
+   then enlarge the amounts to check ₹ next to र, २ and ०. Compare the
+   outlines with Rupee-review.html in your browser.
+3. Save and reopen the DOCX. Check the selected family and style. Export
+   a tagged PDF, verify the embedded PostScript name, then copy the text
+   from the PDF to Notepad and check it against the original.
+4. Save a separate copy of Windows-review.csv for TTF results. For a TTC
+   pass, switch formats for the relevant families and use TTC-review.csv.
+   It lists Word family and style names for the collection members.
+
+Keep these files and test results private.
