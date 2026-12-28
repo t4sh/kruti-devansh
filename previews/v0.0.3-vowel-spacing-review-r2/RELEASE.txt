@@ -1,0 +1,3 @@
+Release tag: v0.0.3-vowel-spacing-review-r2
+Asset: Kruti-Devansh-Windows-Vowel-Spacing-Review-r2.zip
+SHA-256: fd3f5b0db8a510a201456ec9219efbe449174b23e21140092454e558033820cc

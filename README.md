@@ -8,21 +8,24 @@ From your checkout on `main`, run these commands in PowerShell.
 
 ```powershell
 git pull --ff-only
-$package = ".\previews\v0.0.3-vowel-spacing-review-r1"
+$package = ".\previews\v0.0.3-vowel-spacing-review-r2"
 Invoke-Item "$package\TTF"
 Invoke-Item "$package\Test-text.txt"
 ```
 
-The [vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r1) updates
-34 faces and preserves the earlier ₹ and vocalic RR corrections. Compare
-घास with मा in all 080, 140, 160 and 180 styles. Test भारत in 730, 732 and
-734 Regular. The package includes a [before and after comparison](previews/v0.0.3-vowel-spacing-review-r1/080-ghaas.png)
-and [Word test lines](previews/v0.0.3-vowel-spacing-review-r1/Test-text.txt)
-for the remaining marks and conjuncts.
+The [second vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r2)
+updates 12 faces and includes all earlier corrections. Use the
+[Word test lines](previews/v0.0.3-vowel-spacing-review-r2/Test-text.txt)
+and compare the PNG proofs in the same folder.
+
+- Display 450 Regular · Check the sweep and the two upright strokes in ग्राम.
+- All six 110 styles · Compare छ्या, ट्या, ठ्या, ड्या and ढ्या with या.
+  Check घ in घड्याळ and घिं in Condensed.
+- All five 150 styles · Compare ब्रह्मा and ब्रह्मांड with मा.
 
 Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
 faces. The remaining 41 are TTF-only. Use one format per family.
-The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r1/index.html)
+The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r2/index.html)
 lists the Unicode and outline checks for each face. Windows sign-off is pending.
 
 ## Get the current package from Git
