@@ -1,0 +1,33 @@
+---
+permalink: licenses/index.html
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <script>
+      try {
+        const saved = localStorage.getItem("devansh-color-scheme");
+        if (saved === "light" || saved === "dark") document.querySelector('meta[name="color-scheme"]').content = saved;
+      } catch { /* Use system colors when storage is unavailable. */ }
+    </script>
+    <title>Font notices · Kruti Devansh</title>
+    <link rel="stylesheet" href="{{ '/assets/specimen.css' | url }}?v={{ release.revision }}">
+  </head>
+  <body>
+    <main class="sheet font-notices">
+      <a href="{{ '/' | url }}#playground">← Back to the specimen</a>
+      <h1>Font notices</h1>
+      <p>The TTF and family TTC download buttons serve the approved current Kruti Devansh release. The notices below describe fonts used by this website and its extended preview copies.</p>
+      <h2>Extended web specimen</h2>
+      <p>The preview adds Vedic and Devanagari extension glyphs using outlines adapted from Noto Serif Devanagari. These preview-only additions retain the Noto copyright notice and SIL Open Font License 1.1.</p>
+      <p>This Noto notice concerns the extended web specimen copies. It is not the license statement for the approved Kruti Devansh TTF and TTC downloads.</p>
+      <p><a href="{{ '/licenses/NotoSerifDevanagari-OFL.txt' | url }}">Copyright and license for the imported outlines</a></p>
+      <h2>Interface typography</h2>
+      <p>The website interface uses Inter under the SIL Open Font License 1.1.</p>
+      <p><a href="{{ '/licenses/Inter-OFL.txt' | url }}">Inter copyright and license</a></p>
+    </main>
+  </body>
+</html>

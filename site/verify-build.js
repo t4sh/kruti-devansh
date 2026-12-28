@@ -13,6 +13,11 @@ function checkAsset(url, base = origin) {
   assert.ok(existsSync(join(outputDir, decodeURIComponent(absolute.pathname.slice(basePath.length)))), absolute.href);
 }
 for (const [, value] of html.matchAll(/(?:src|href)="([^"#]+)"/g)) checkAsset(value);
+const notices = readFileSync(join(outputDir, "licenses/index.html"), "utf8");
+for (const [, value] of notices.matchAll(/(?:src|href)="([^"#]+)"/g)) checkAsset(value);
+const footer = /<footer>([\s\S]*?)<\/footer>/.exec(html)?.[1];
+assert.ok(footer?.includes("Font notices"));
+assert.doesNotMatch(footer, /Noto/);
 const css = readFileSync(join(outputDir, "assets/specimen.css"), "utf8");
 for (const [, value] of css.matchAll(/url\("([^"#]+)"\)/g)) {
   checkAsset(value, new URL("assets/specimen.css", origin));

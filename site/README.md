@@ -98,3 +98,12 @@ into ignored `downloads/TTC/` and included in the Pages build. No original
 source font packs are read or published. For TTF-only faces, the TTC control
 is unavailable and the page explains why. Use one installation format per
 family when testing.
+
+## Notice scope
+
+The footer links to a neutral Font notices page. Noto is credited there for
+actual imported outlines in the extended web specimen, rather than presented
+as the license of the approved Kruti Devansh downloads. Keep its copyright and
+OFL text with those derived preview assets while they contain imported glyphs.
+Removing that dependency requires replacing the imported outlines or omitting
+the preview-only extension blocks. Visual inspiration alone is a separate matter.
