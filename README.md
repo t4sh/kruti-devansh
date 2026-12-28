@@ -2,21 +2,35 @@
 
 Private Windows distribution for the Kruti Devansh fonts.
 
-## Test vowel spacing on Windows
+## Current fonts
 
-From your checkout on `main`, run these commands in PowerShell.
+Use [current/TTF](current/TTF) as the one folder for Typeface on macOS.
+It contains all **279 faces** as individual TTFs. Keep the folder selected across
+releases. The filenames stay stable. No installer or activation script runs.
+
+The first private beta, [v0.1.0-beta.1](https://github.com/t4sh/kruti-devansh/releases/tag/v0.1.0-beta.1),
+promotes the approved vowel spacing r4 fonts unchanged. See [the active
+version](current/RELEASE.txt) and the [completeness report index](reports/completeness/index.html).
+Windows and Word sign-off for this beta is pending.
+
+The publishing checkout updates during local promotion. On another machine,
+run `git pull --ff-only` on main. GitHub Actions updates the remote repository
+when a release is published. A local checkout receives those changes on pull.
+
+## Test on Windows
+
+From the private checkout in PowerShell, run
 
 ```powershell
 git pull --ff-only
-$package = ".\previews\v0.0.3-vowel-spacing-review-r4"
-Invoke-Item "$package\TTF"
-Invoke-Item "$package\Test-text.txt"
+Get-Content .\current\RELEASE.txt
+Invoke-Item .\current\TTF
+Invoke-Item .\current\Test-text.txt
+Invoke-Item .\reports\completeness\index.html
 ```
 
-The [fourth vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r4)
-updates all 279 faces and includes the earlier corrections. Use the
-[Word test lines](previews/v0.0.3-vowel-spacing-review-r4/Test-text.txt)
-and compare the PNG proofs in the same folder.
+For a first checkout, use `git clone https://github.com/t4sh/kruti-devansh.git`
+with an account that has access.
 
 - Compare काठमाडौँ, काठमाडौँ? and काठमाडौँ! with काठमाडौं in all faces.
 - Check the reph in विद्यार्थी and the next vowel in विद्यार्थीमैत्री.
@@ -25,42 +39,56 @@ and compare the PNG proofs in the same folder.
 
 Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
 faces. The remaining 41 are TTF-only. Use one format per family.
-The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r4/index.html)
-lists the Unicode and outline checks for each face. Windows sign-off is pending.
 
-The [private edits archive](rebuild/v0.0.3-vowel-spacing-review-r4.zip)
-is a build input for `quolans-setup`. Windows testing needs only the preview.
+The Windows ZIP includes the TTCs, test sheets and proofs. Extract it outside
+the checkout. The [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2)
+also has editable test lines.
 
-## Get the current package from Git
+## Archives and rebuilds
 
-In your Windows checkout, update the published fonts and open the offline report
-from PowerShell:
+See the [release inventory](releases/index.csv) for each original GitHub asset,
+normalized ZIP name, digest and font counts. Each published archive lives at
+`releases/<tag>/Kruti-Devansh-<tag>.zip` with its matching `.sha256` file.
+Legacy RELEASE.txt and SHA256SUMS files describe the original assets and
+expanded font trees. All earlier tags and comparison reports remain available.
+Keep the local-only coverage r1 folder outside Git.
 
-```powershell
-git pull --ff-only
-Start-Process .\reports\completeness\index.html
-```
+Keep [rebuild](rebuild) separate from the Windows packages. The engineering
+[rebuild guide](https://github.com/t4sh/quolans-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
+uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
 
-For a first checkout, run `git clone https://github.com/t4sh/kruti-devansh.git`
-and open the `kruti-devansh` directory. Sign in with an account that has access.
+## Publish the next private beta
 
-| What to test | Where to find it |
-| --- | --- |
-| Latest stable release | [current/TTF](current/TTF) and [current/TTC](current/TTC) |
-| Published Windows review cuts | [previews](previews), one directory per release tag |
-| Per-face grades and character gaps | [Offline report index](reports/completeness/index.html) |
-| Visual comparisons and editable Word test lines | [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2) |
+1. Give each approved iteration a new number and short name, such as
+   `v0.1.0-beta.2.vowel-spacing`. Increment the numeric beta component even if
+   the description changes. Reserve the 1.x series for after beta.
+2. Prepare `Kruti-Devansh-<tag>.zip` outside the checkout. Include the full
+   TTF and TTC sets, Test-text.txt, Windows-review.csv and TTC-review.csv.
+   Verify the candidate against the approved build. With Python 3.12 and
+   fontTools 4.63.0, run the local promotion using the approved digest.
 
-Each package includes the source release in `RELEASE.txt`, per-font SHA-256
-checksums in `SHA256SUMS`, and any review notes from its ZIP. The sync workflow
-follows [GitHub’s latest stable release](https://github.com/t4sh/kruti-devansh/releases/latest)
-for `current/`. It refreshes the fonts and grades on release publication or
-edits, and checks every six hours for missed updates. To trigger a check
-immediately, run **Sync Windows package** in the Actions tab.
+   ```sh
+   python3 tools/sync_release.py --local "$tag" "$zip" "$sha256"
+   (cd current && shasum -a 256 -c SHA256SUMS)
+   python3 -m unittest discover -s tools
+   ```
+
+3. Review the updated `current/`, `releases/` and `reports/` together. Publish
+   the verified commit on main, then create a private GitHub prerelease at
+   that revision with the identical ZIP and checksum. Keep older assets intact.
+4. Update the approved tag, ZIP digest, specimen and audit pins in quolans-setup.
+   Verify the rebuild against the new approved font hashes and check both
+   the release sync and the private Chrome and HarfBuzz audit.
+
+**Sync Windows package** checks published and edited releases, manual runs and
+a six-hour schedule. It selects the highest numeric beta, skips drafts and
+legacy releases, and rejects duplicate version numbers or changed assets.
+Run `.github/scripts/sync-windows-package.sh` from an authenticated checkout
+to check the remote beta manually. Use a new version for a correction.
 
 ## Install on Windows
 
-1. For a Git checkout, open the selected `TTF/` or `TTC/` folder. For a release
+1. For a Git checkout, open `current/TTF/`. For a release
    ZIP, right-click it in File Explorer, choose **Extract All**, and open the
    extracted folder.
 2. Close Word and any other apps using Kruti Devansh. If you are replacing an
