@@ -87,3 +87,14 @@ SITE_BASE_PATH=/kruti-devansh/ npm run build
 The tests include a newer-beta fixture with changed rupee metrics, regenerated
 outlines and 112 DDDA layouts, corrupted current files, archive mismatches and
 stale glyph data. The complete build regenerates and checks every current face.
+
+## Selected-face downloads
+
+The heading and body selectors each offer an approved TTF download and the
+family TTC when the selected face belongs to a collection in the current
+release. TTF links use the unchanged `current/TTF` bytes staged under
+`specimen-fonts/approved/`. TTCs are copied unchanged from that same release ZIP
+into ignored `downloads/TTC/` and included in the Pages build. No original
+source font packs are read or published. For TTF-only faces, the TTC control
+is unavailable and the page explains why. Use one installation format per
+family when testing.

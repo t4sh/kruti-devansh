@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
+import { assetRevision } from "./asset-revision.js";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { outputDir, basePath } from "./data-paths.js";
@@ -27,7 +27,13 @@ for (const script of ["specimen.js", "glyph-viewer.js"]) {
   assert.doesNotMatch(readFileSync(join(outputDir, "assets", script), "utf8"), /["'`]\/(?:assets|specimen-fonts)\//);
 }
 const snapshot = JSON.parse(readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json"), "utf8"));
-const revision = createHash("sha256").update(readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json"))).digest("hex");
+const downloads = JSON.parse(readFileSync(join(outputDir, "downloads/catalog.json"), "utf8"));
+for (const collection of Object.values(downloads.collections)) checkAsset(`downloads/TTC/${collection.file}`);
+const revision = assetRevision([
+  readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json")),
+  readFileSync(join(outputDir, "downloads/catalog.json")),
+  ...["specimen.bundle.js", "face-picker.bundle.js", "specimen.css"].map((name) => readFileSync(join(outputDir, "assets", name))),
+]);
 assert.ok(html.includes(`name="specimen-revision" content="${revision}"`));
 for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+(?:\.js|\.css|coverage-audit\.csv)\?v=[^"]+)"/g)) {
   assert.equal(new URL(asset, origin).searchParams.get("v"), revision);

@@ -40,3 +40,30 @@ for (const [name, hash] of Object.entries(snapshot.files)) {
   assert.equal(digest(readFileSync(join(dataDir, name))), hash, name);
 }
 console.log(`Verified ${catalog.length} current faces and ${expected.size} regenerated specimen files from ${snapshot.release}`);
+
+const downloads = JSON.parse(readFileSync("downloads/catalog.json", "utf8"));
+assert.equal(downloads.release, snapshot.release, "Download release differs from the specimen");
+assert.equal(downloads.releaseSha256, snapshot.releaseSha256);
+assert.equal(downloads.currentManifestSha256, digest(sums));
+assert.deepEqual(new Set(Object.keys(downloads.faces)), new Set(catalog.map(({ id }) => id)));
+const members = new Set();
+for (const [filename, collection] of Object.entries(downloads.collections)) {
+  assert.match(filename, /^Kruti-Devansh-[A-Za-z0-9-]+\.ttc$/);
+  assert.equal(collection.file, filename);
+  assert.ok(collection.faces.length > 0);
+  assert.equal(collection.styleCount, collection.faces.length);
+  assert.equal(digest(readFileSync(join("downloads/TTC", filename))), collection.sha256, filename);
+  for (const id of collection.faces) {
+    assert.ok(downloads.faces[id], "Collection includes a face outside current");
+    assert.ok(!members.has(id), "Face belongs to multiple collections");
+    members.add(id);
+    assert.equal(downloads.faces[id].collection, filename);
+  }
+}
+for (const entry of catalog) {
+  const face = downloads.faces[entry.id];
+  assert.equal(face.ttf, entry.file);
+  assert.equal(face.sha256, entry.sha256);
+  assert.equal(Boolean(face.collection), members.has(entry.id));
+}
+console.log(`Verified download membership and hashes for ${Object.keys(downloads.collections).length} family TTCs`);

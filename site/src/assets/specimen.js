@@ -64,8 +64,38 @@ function showStatus(select, request, message) {
   fontStatus.textContent = [...statusBySelect.values()].map((status) => status.message).filter(Boolean).join(" ");
 }
 
+function updateDownloads(select, option) {
+  const group = document.querySelector(`[data-downloads="${select.dataset.face}"]`);
+  const ttf = group.querySelector("[data-download-ttf]");
+  const ttc = group.querySelector("[data-download-ttc]");
+  ttf.href = specimenUrl(`approved/${option.dataset.file}`);
+  ttf.download = option.dataset.file;
+  ttf.setAttribute("aria-label", `Download ${option.label} TTF`);
+  const collection = option.dataset.collection;
+  if (collection) {
+    const url = new URL(`../../downloads/TTC/${collection}`, ttf.href);
+    url.search = new URL(ttf.href).search;
+    ttc.href = url.href;
+    ttc.download = collection;
+    ttc.removeAttribute("aria-disabled");
+    ttc.removeAttribute("tabindex");
+    const family = collection.replace("Kruti-Devansh-", "").replace(".ttc", "").replaceAll("-", " ");
+    ttc.setAttribute("aria-label", `Download ${family} family TTC`);
+  } else {
+    ttc.removeAttribute("href");
+    ttc.removeAttribute("download");
+    ttc.setAttribute("aria-disabled", "true");
+    ttc.setAttribute("tabindex", "-1");
+    ttc.setAttribute("aria-label", "Family TTC unavailable for this face");
+  }
+  const note = document.querySelector(`#${select.dataset.face}-download-note`);
+  const styles = option.dataset.collectionStyles;
+  note.textContent = `${collection ? `${styles} styles in TTC` : "TTF only in this release"} · ${group.dataset.release}`;
+}
+
 async function updateFace(select) {
   const option = select.selectedOptions[0];
+  updateDownloads(select, option);
   const request = Symbol();
   showStatus(select, request, `Loading ${option.label}…`);
   try {
@@ -198,6 +228,7 @@ selects.forEach((select) => select.addEventListener("change", () => updateFace(s
 const bodyFace = document.querySelector("#body-face");
 const requestedFace = new URLSearchParams(location.search).get("face");
 if ([...bodyFace.options].some((option) => option.value === requestedFace)) bodyFace.value = requestedFace;
+selects.forEach((select) => updateDownloads(select, select.selectedOptions[0]));
 updateFace(bodyFace);
 customText.addEventListener("input", updateSample);
 controls.addEventListener("reset", () => {

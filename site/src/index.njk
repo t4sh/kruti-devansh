@@ -97,10 +97,23 @@
                   <label class="sr-only" for="{{ group.id }}-face">{{ group.title }} face</label>
                   <select id="{{ group.id }}-face" data-face="{{ group.id }}">
                     {% for font in fonts %}
-                      <option value="{{ font.id }}" data-file="{{ font.file }}" data-sha256="{{ font.sha256 }}"{% if font.id == group.face %} selected{% endif %}>{{ font.label }}</option>
+                      <option value="{{ font.id }}" data-file="{{ font.file }}" data-sha256="{{ font.sha256 }}" data-collection="{{ downloads.faces[font.id].collection or '' }}" data-collection-styles="{{ downloads.collections[downloads.faces[font.id].collection].styleCount or '' }}"{% if font.id == group.face %} selected{% endif %}>{{ font.label }}</option>
                     {% endfor %}
                   </select>
                   <div data-face-picker="{{ group.id }}-face"></div>
+                  {% set selected = downloads.faces[group.face] %}
+                  {% set collection = downloads.collections[selected.collection] %}
+                  <div class="face-downloads" data-downloads="{{ group.id }}" data-release="{{ downloads.release }}">
+                    <a class="font-download" data-download-ttf href="{{ ('/specimen-fonts/approved/' + selected.ttf) | url }}?v={{ release.revision }}" download="{{ selected.ttf }}" aria-label="Download {{ group.face | replace('-', ' ') }} TTF" aria-describedby="{{ group.id }}-download-note">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{% for part in downloadIcon %}<path d="{{ part[1].d }}"></path>{% endfor %}</svg>
+                      TTF
+                    </a>
+                    <a class="font-download" data-download-ttc{% if collection %} href="{{ ('/downloads/TTC/' + collection.file) | url }}?v={{ release.revision }}" download="{{ collection.file }}" data-styles="{{ collection.styleCount }}" aria-label="Download {{ collection.label }} family TTC"{% else %} aria-disabled="true" tabindex="-1"{% endif %} aria-describedby="{{ group.id }}-download-note">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{% for part in downloadIcon %}<path d="{{ part[1].d }}"></path>{% endfor %}</svg>
+                      Family TTC
+                    </a>
+                  </div>
+                  <p class="font-download-note" id="{{ group.id }}-download-note" aria-live="polite">{% if collection %}{{ collection.styleCount }} styles in TTC{% else %}TTF only in this release{% endif %} · {{ downloads.release }}</p>
                   {% for slider in group.sliders %}
                     <div class="slider">
                       <div class="slider-label">

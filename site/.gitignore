@@ -7,3 +7,5 @@ __pycache__/
 .cache/
 .specimen-build-*/
 src/assets/specimen.bundle.js
+downloads/
+.downloads-build-*/

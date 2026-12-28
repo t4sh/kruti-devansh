@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "site"
 sys.path.insert(0, str(SITE / "tools"))
 import build_specimen as specimen  # noqa: E402 -- load the sibling specimen tool directory
+from build_downloads import build_downloads  # noqa: E402
 
 
 def candidate(root, *, tag="v0.1.0-beta.2.specimen-test", advance_delta=0):
@@ -97,6 +98,7 @@ class RegenerationTests(unittest.TestCase):
         if not shaper:
             raise RuntimeError("Install HarfBuzz with Unicode 18 data before running these tests")
         specimen.generate(cls.root, cls.output, specimen.reference_archive(), shaper)
+        build_downloads(cls.root, cls.root / "site/downloads")
 
     def test_new_release_regenerates_version_glyph_metrics_outlines_and_layouts(self):
         snapshot = json.loads((self.output / "specimen-manifest.json").read_text())
@@ -124,6 +126,7 @@ class RegenerationTests(unittest.TestCase):
             shutil.copytree(self.root / "current", root / "current")
             site = root / "site"
             shutil.copytree(self.output, site / "specimen-fonts")
+            shutil.copytree(self.root / "site/downloads", site / "downloads")
             for name in ("package.json", "data-paths.js", "verify-data.js"):
                 shutil.copyfile(SITE / name, site / name)
             node = os.environ.get("NODE_BINARY") or shutil.which("node")
@@ -134,6 +137,72 @@ class RegenerationTests(unittest.TestCase):
             result = subprocess.run([node, "verify-data.js"], cwd=site, capture_output=True)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(b"010-Regular.json", result.stderr)
+
+
+class DownloadTests(unittest.TestCase):
+    def test_exact_collection_bytes_and_membership_come_from_current_archive(self):
+        with TemporaryDirectory() as folder:
+            output = Path(folder) / "downloads"
+            manifest = build_downloads(ROOT, output)
+            self.assertEqual(
+                set(manifest["faces"]),
+                {
+                    p.stem.removeprefix("Kruti-Devansh-")
+                    for p in (ROOT / "current/TTF").glob("*.ttf")
+                },
+            )
+            collection = manifest["faces"]["010-Wide"]["collection"]
+            self.assertEqual(collection, "Kruti-Devansh-010.ttc")
+            self.assertTrue(
+                {"010-Regular", "010-Bold", "010-Wide"}
+                <= set(manifest["collections"][collection]["faces"])
+            )
+            asset = (
+                (ROOT / "current/RELEASE.txt").read_text().splitlines()[1].removeprefix("Asset: ")
+            )
+            with ZipFile(ROOT / "releases" / manifest["release"] / asset) as package:
+                for filename in manifest["collections"]:
+                    self.assertEqual(
+                        (output / "TTC" / filename).read_bytes(), package.read(f"TTC/{filename}")
+                    )
+
+    def test_face_without_collection_has_no_ttc_download(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            candidate(root)
+            manifest = build_downloads(root, root / "site/downloads")
+            self.assertIsNone(manifest["faces"]["010-Regular"]["collection"])
+            self.assertEqual(manifest["collections"], {})
+
+    def test_collection_cannot_link_a_face_outside_current(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            candidate(root)
+            tag = "v0.1.0-beta.2.specimen-test"
+            asset = f"Kruti-Devansh-{tag}.zip"
+            archive = root / "releases" / tag / asset
+            current_asset = (
+                (ROOT / "current/RELEASE.txt").read_text().splitlines()[1].removeprefix("Asset: ")
+            )
+            current_tag = (
+                (ROOT / "current/RELEASE.txt")
+                .read_text()
+                .splitlines()[0]
+                .removeprefix("Release tag: ")
+            )
+            with (
+                ZipFile(ROOT / "releases" / current_tag / current_asset) as source,
+                ZipFile(archive, "a") as target,
+            ):
+                target.writestr(
+                    "TTC/Kruti-Devansh-050.ttc", source.read("TTC/Kruti-Devansh-050.ttc")
+                )
+            (root / "current/RELEASE.txt").write_text(
+                f"Release tag: {tag}\nAsset: {asset}\n"
+                f"SHA-256: {specimen.sha(archive.read_bytes())}\n"
+            )
+            with self.assertRaisesRegex(ValueError, "Unknown or repeated face"):
+                build_downloads(root, root / "site/downloads")
 
 
 if __name__ == "__main__":
