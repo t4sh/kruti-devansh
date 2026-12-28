@@ -54,7 +54,7 @@ expanded font trees. All earlier tags and comparison reports remain available.
 Keep the local-only coverage r1 folder outside Git.
 
 Keep [rebuild](rebuild) separate from the Windows packages. The engineering
-[rebuild guide](https://github.com/t4sh/quolans-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
+[rebuild guide](https://github.com/t4sh/kruti-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
 uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
 
 ## Publish the next private beta
@@ -76,7 +76,7 @@ uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
 3. Review the updated `current/`, `releases/` and `reports/` together. Publish
    the verified commit on main, then create a private GitHub prerelease at
    that revision with the identical ZIP and checksum. Keep older assets intact.
-4. Update the approved tag, ZIP digest, specimen and audit pins in quolans-setup.
+4. Update the approved tag, ZIP digest, specimen and audit pins in kruti-setup.
    Verify the rebuild against the new approved font hashes and check both
    the release sync and the private Chrome and HarfBuzz audit.
 

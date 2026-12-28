@@ -30,4 +30,4 @@ tags, source ZIPs, the separate 010 specimen and [rebuild recipes](../../rebuild
 
 The [sync tool](../../tools/sync_release.py) compares numeric versions and
 rejects conflicting tags or assets. Publish the verified package before updating
-the [engineering audit](https://github.com/t4sh/quolans-setup/blob/main/.github/workflows/private-font-audit.yml).
+the [engineering audit](https://github.com/t4sh/kruti-setup/blob/main/.github/workflows/private-font-audit.yml).
