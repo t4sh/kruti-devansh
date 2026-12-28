@@ -20,8 +20,8 @@ version](current/RELEASE.txt) and the [completeness report index](reports/comple
 Windows and Word sign-off for this beta is pending.
 
 The publishing checkout updates during local promotion. On another machine,
-run `git pull --ff-only` on main. GitHub Actions updates the remote repository
-when a release is published. A local checkout receives those changes on pull.
+run `git pull --ff-only` on main. GitHub Actions verifies and promotes the newest published beta, regenerates
+the specimen glyph data and deploys the site in the same workflow. A local checkout receives those changes on pull.
 
 ## Test on Windows
 
@@ -82,15 +82,21 @@ uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
 3. Review the updated `current/`, `releases/` and `reports/` together. Publish
    the verified commit on main, then create a GitHub prerelease at
    that revision with the identical ZIP and checksum. Keep older assets intact.
-4. Update the approved tag, ZIP digest, specimen and audit pins in kruti-setup.
+4. The public specimen follows current automatically; no separate snapshot or
+   site version label needs updating. Update the approved tag, ZIP digest and
+   native audit pins in private kruti-setup.
    Verify the rebuild against the new approved font hashes and check both
    the release sync and the private Chrome and HarfBuzz audit.
 
 **Sync Windows package** checks published and edited releases, manual runs and
 a six-hour schedule. It selects the highest numeric beta, skips drafts and
 legacy releases, and rejects duplicate version numbers or changed assets.
-Run `.github/scripts/sync-windows-package.sh` from an authenticated checkout
-to check the remote beta manually. Use a new version for a correction.
+To run the complete release-to-site process manually, dispatch **Sync Windows
+package** in Actions. The shared [Pages pipeline](site/README.md#release-to-site)
+validates regenerated glyph data before committing a promotion and deploying.
+The local `.github/scripts/sync-windows-package.sh` promotes package files only;
+run the site build before publishing a local promotion. Use a new version for
+a correction.
 
 ## Install on Windows
 

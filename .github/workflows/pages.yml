@@ -8,6 +8,12 @@ on:
       - 'current/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
+    inputs:
+      sync_release:
+        description: Promote the newest published beta before building the site
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -18,8 +24,9 @@ concurrency:
 
 jobs:
   build:
+    if: github.repository == 't4sh/kruti-devansh' && github.ref == 'refs/heads/main'
     permissions:
-      contents: read
+      contents: write
       pages: read
     runs-on: ubuntu-latest
     defaults:
@@ -29,14 +36,48 @@ jobs:
       SITE_BASE_PATH: /kruti-devansh/
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24'
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - uses: astral-sh/setup-uv@d0d8abe699bfb85fec6de9f7adb5ae17292296ff
+        with:
+          version: '0.12.2'
+          python-version: '3.12.13'
+          enable-cache: true
+          cache-dependency-glob: site/uv.lock
+      - name: Install the locked specimen environment
+        run: uv sync --locked
+      - name: Promote the latest published beta
+        if: inputs.sync_release
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: site/.venv/bin/python tools/sync_release.py
+      - name: Install Unicode 18 shaping tools
+        run: bash tools/install-harfbuzz.sh
+      - name: Test release selection and specimen synchronization
+        run: uv run --locked python -m unittest discover -s ../tools
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b
       - run: npm ci
-      - run: npm run build
+      - name: Regenerate glyph data, validate current and build Pages
+        run: npm run build
+      - name: Commit the validated release promotion
+        if: inputs.sync_release
+        working-directory: .
+        run: |
+          git add -A -- current releases reports
+          if git diff --cached --quiet -- current releases reports; then
+            echo "Current package already matches the release."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: 📦 sync published Windows packages"
+          git push origin HEAD:main
       - uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b
         with:
           path: site/dist

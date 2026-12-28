@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "npm run build && npm run serve",
     "serve": "python3 -m http.server --bind 127.0.0.1 --directory dist ${PORT:-8080}",
-    "build": "python3 prepare-data.py && node verify-data.js && esbuild src/face-picker.jsx --bundle --minify --jsx=automatic --format=esm --outfile=src/assets/face-picker.bundle.js && eleventy && node verify-build.js",
+    "build": "python3 prepare-data.py && node verify-data.js && esbuild src/face-picker.jsx --bundle --minify --jsx=automatic --format=esm --outfile=src/assets/face-picker.bundle.js && esbuild src/assets/specimen.js --bundle --minify --format=esm --outfile=src/assets/specimen.bundle.js && eleventy && node verify-build.js",
     "test": "node verify-build.js"
   },
   "devDependencies": {

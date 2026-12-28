@@ -8,46 +8,19 @@ on:
     - cron: "17 */6 * * *"
 
 permissions:
-  contents: write
+  contents: read
+  actions: write
 
 concurrency:
   group: sync-windows-package
   cancel-in-progress: false
 
 jobs:
-  sync:
+  sync-and-publish:
     if: github.repository == 't4sh/kruti-devansh'
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7.0.1
-        with:
-          ref: ${{ github.event.repository.default_branch }}
-
-      - name: Set up Python for the completeness report
-        uses: actions/setup-python@v7.1.0
-        with:
-          python-version: "3.12"
-
-      - name: Install pinned fontTools
-        run: python -m pip install fonttools==4.63.0
-
-      - name: Check beta selection and package validation
-        run: python3 -m unittest discover -s tools
-
-      - name: Sync release package into Git
+      - name: Run verified release-to-site update on main
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/sync-windows-package.sh
-
-      - name: Commit current package
-        run: |
-          git add -A -- current releases reports
-          if git diff --cached --quiet -- current releases reports; then
-            echo "Current package already matches the release."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: 📦 sync published Windows packages"
-          git push
+        run: gh workflow run pages.yml --repo t4sh/kruti-devansh --ref main --field sync_release=true

@@ -3,3 +3,7 @@ dist/
 src/assets/face-picker.bundle.js
 specimen-fonts/
 __pycache__/
+.venv/
+.cache/
+.specimen-build-*/
+src/assets/specimen.bundle.js

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { outputDir, basePath } from "./data-paths.js";
@@ -25,5 +26,16 @@ for (const { id, file } of catalog) {
 for (const script of ["specimen.js", "glyph-viewer.js"]) {
   assert.doesNotMatch(readFileSync(join(outputDir, "assets", script), "utf8"), /["'`]\/(?:assets|specimen-fonts)\//);
 }
+const snapshot = JSON.parse(readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json"), "utf8"));
+const revision = createHash("sha256").update(readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json"))).digest("hex");
+assert.ok(html.includes(`name="specimen-revision" content="${revision}"`));
+for (const [, asset] of html.matchAll(/(?:src|href)="([^"]+(?:\.js|\.css|coverage-audit\.csv)\?v=[^"]+)"/g)) {
+  assert.equal(new URL(asset, origin).searchParams.get("v"), revision);
+}
+for (const [, font] of html.matchAll(/url\("([^"#]+\.ttf\?v=[^"]+)"\)/g)) {
+  checkAsset(font);
+  assert.equal(new URL(font, origin).searchParams.get("v"), revision);
+}
+assert.ok(html.includes(snapshot.release), "The displayed version differs from the specimen data");
 assert.ok(existsSync(join(outputDir, ".nojekyll")));
-console.log(`Verified HTML, CSS, glyph inventories and 558 font URLs under ${basePath}`);
+console.log(`Verified HTML, CSS, glyph inventories and ${catalog.length * 2} font URLs under ${basePath}`);

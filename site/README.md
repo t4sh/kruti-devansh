@@ -1,48 +1,89 @@
 # Kruti Devansh specimen
 
-The public Eleventy site lives here. The engineering pipeline in the private
-kruti-setup repository exports the pinned specimen archive. This frontend builds
-using Node 22 or newer and Python 3's standard library.
+The public Eleventy site is generated from this repository's `current/TTF`,
+`current/SHA256SUMS` and `current/RELEASE.txt`. It does not read kruti-setup or
+need credentials for that private repository.
 
 ## Run locally
+
+Install Node 22 or newer, uv, and HarfBuzz with Unicode 18 data (14.5 or newer).
+On macOS, `brew install harfbuzz` supplies `hb-shape`.
 
 ```sh
 cd site
 npm ci
+uv sync --locked
 portless run --name devansh npm run dev
 ```
 
-Open https://devansh.test. The development command builds the site before serving.
-Use `npm run serve` to serve an existing build and `npm run build` to refresh it.
+Open https://devansh.test. Every build regenerates the specimen before serving.
+Use `npm run serve` to serve an existing build.
 
-## GitHub Pages
+The generator downloads the checksum-pinned Noto Serif Devanagari v2.006
+reference ZIP into ignored `.cache/`. `NOTO_ARCHIVE` can point to an existing
+copy. Python dependencies are pinned in `uv.lock`.
 
-The Pages workflow runs on main pushes affecting site files or current fonts.
-It sets `SITE_BASE_PATH=/kruti-devansh/`, verifies the pinned snapshot and current
-font hashes, then uploads only `site/dist`. The public address is
-https://t4sh.github.io/kruti-devansh/.
+## Release to site
 
-To reproduce that build locally:
+The **Sync Windows package** workflow runs when a release is published or
+edited, on its six-hour schedule, or when manually dispatched. It calls the
+Pages workflow explicitly on `main` with release synchronization enabled.
+This also handles release events arriving on tag refs:
+
+1. Select and verify the newest published beta using `tools/sync_release.py`.
+2. Stage its current TTFs, checksums, release record and completeness reports.
+3. Regenerate all specimen fonts, outlines, Unicode mappings, glyph metrics,
+   mark-position comparison panels, the coverage CSV and Alternate DDDA layouts.
+4. Verify current TTFs against both their checksum manifest and release ZIP;
+   verify all generated asset hashes, build the site and check its asset paths.
+5. Commit and push the validated promotion, then deploy the generated site.
+
+A bot push is not expected to trigger another workflow: the release workflow
+dispatches Pages explicitly on main using `GITHUB_TOKEN` with Actions write access. No new beta is created by this automation. Existing
+archives are immutable, and older or draft releases cannot downgrade current.
+
+Ordinary main pushes affecting `site/` or `current/` also rebuild and deploy.
+The Pages workflow reads main after acquiring its shared deployment lock.
+Publishing is serialized, and a failed regeneration or verification stops the
+promotion commit and deployment. The last successfully deployed site stays up.
+The display version and face list come from generated data; no version label
+or specimen snapshot needs a manual update. Generated asset cache keys also
+change with the manifest, preventing browsers from reusing old fonts or glyph data.
+
+The public address is https://t4sh.github.io/kruti-devansh/.
+To reproduce its path handling locally:
 
 ```sh
 SITE_BASE_PATH=/kruti-devansh/ npm run build
 ```
 
-The archive contains extended specimen copies and glyph inventories for all 279
-faces. The exact approved TTFs are copied from current/TTF into the output's
-specimen-fonts/approved directory. The site loads faces on selection.
-The published font and inventory assets are publicly accessible.
-This repository and its historical releases are public. Original source fonts
-and the engineering pipeline stay in the private kruti-setup repository.
+## Font and code boundaries
 
-## Refresh the font snapshot
+The approved `current/TTF` files are copied byte for byte into
+`specimen-fonts/approved/`. Separate specimen-only copies add the existing
+Noto-derived Vedic and Devanagari extension blocks. The build checks that this
+step preserves the original Hindi and currency shaping. The browser loads
+faces and glyph inventories on selection.
 
-In the sibling kruti-setup checkout, run the native generator, then export:
+`tools/` contains only the approved specimen extraction, comparison and
+extension helpers, licensed under [Apache-2.0](tools/LICENSE-Apache-2.0.txt).
+That code license does not license any font outline. Noto and Inter notices
+are served from `public/licenses/`. Original Kruti Dev source packs, repair
+scripts and engineering evidence remain in private kruti-setup.
+
+For its own native audit only, kruti-setup can supply generated data using
+`SPECIMEN_DATA_DIR` and choose an output directory with `SPECIMEN_OUTPUT_DIR`.
+The public Pages workflow uses neither override.
+
+## Verification
+
+With HarfBuzz on PATH, run from this directory:
 
 ```sh
-uv run --locked python preview/prepare_fonts.py
-uv run --locked python preview/export_site.py
+uv run --locked python -m unittest discover -s ../tools
+SITE_BASE_PATH=/kruti-devansh/ npm run build
 ```
 
-Review the generated archive and release metadata together before publishing.
-A current release change requires a matching regenerated specimen snapshot.
+The tests include a newer-beta fixture with changed rupee metrics, regenerated
+outlines and 112 DDDA layouts, corrupted current files, archive mismatches and
+stale glyph data. The complete build regenerates and checks every current face.

@@ -1,26 +1,42 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { dataDir } from "./data-paths.js";
 
+const digest = (data) => createHash("sha256").update(data).digest("hex");
 const snapshot = JSON.parse(readFileSync(join(dataDir, "specimen-manifest.json"), "utf8"));
 const catalog = JSON.parse(readFileSync(join(dataDir, "catalog.json"), "utf8"));
 const current = readFileSync("../current/RELEASE.txt", "utf8");
 assert.ok(current.includes(`Release tag: ${snapshot.release}\n`), "Specimen release differs from current fonts");
 assert.ok(current.includes(`SHA-256: ${snapshot.releaseSha256}\n`), "Approved release checksum differs");
-assert.equal(catalog.length, 279);
-assert.equal(new Set(catalog.map(({ id }) => id)).size, 279);
+const sums = readFileSync("../current/SHA256SUMS");
+if (snapshot.currentManifestSha256) {
+  assert.equal(digest(sums), snapshot.currentManifestSha256, "Current font manifest changed");
+}
+const checksums = new Map(sums.toString().trim().split("\n").map((line) => {
+  const match = /^([0-9a-f]{64})  \.\/TTF\/(Kruti-Devansh-[A-Za-z0-9-]+\.ttf)$/.exec(line);
+  assert.ok(match, "Malformed current checksum entry");
+  return [match[2], match[1]];
+}));
+assert.ok(catalog.length > 0, "No current faces");
+assert.equal(new Set(catalog.map(({ id }) => id)).size, catalog.length);
+assert.deepEqual(new Set(catalog.map(({ file }) => file)), new Set(checksums.keys()));
+assert.deepEqual(new Set(readdirSync("../current/TTF")), new Set(checksums.keys()));
 const expected = new Set(["catalog.json", "coverage-audit.csv", "om-review.json"]);
 for (const entry of catalog) {
+  assert.match(entry.id, /^[A-Za-z0-9-]+$/);
+  assert.equal(entry.file, `Kruti-Devansh-${entry.id}.ttf`);
   expected.add(entry.file);
   expected.add(`${entry.id}.json`);
-  const font = readFileSync(join("../current/TTF", entry.file));
-  assert.equal(createHash("sha256").update(font).digest("hex"), entry.sha256, entry.file);
+  assert.equal(entry.sha256, checksums.get(entry.file), "Stale catalog font checksum");
+  for (const folder of ["../current/TTF", join(dataDir, "approved")]) {
+    assert.equal(digest(readFileSync(join(folder, entry.file))), entry.sha256, entry.file);
+  }
 }
 assert.deepEqual(new Set(Object.keys(snapshot.files)), expected);
-for (const [name, digest] of Object.entries(snapshot.files)) {
-  assert.equal(name.split("/").length, 1, "Snapshot entries must be plain filenames");
-  assert.equal(createHash("sha256").update(readFileSync(join(dataDir, name))).digest("hex"), digest, name);
+for (const [name, hash] of Object.entries(snapshot.files)) {
+  assert.match(name, /^[A-Za-z0-9.-]+$/, "Snapshot entries must be plain filenames");
+  assert.equal(digest(readFileSync(join(dataDir, name))), hash, name);
 }
-console.log(`Verified ${catalog.length} approved faces and ${expected.size} specimen files from ${snapshot.release}`);
+console.log(`Verified ${catalog.length} current faces and ${expected.size} regenerated specimen files from ${snapshot.release}`);

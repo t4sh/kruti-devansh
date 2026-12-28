@@ -11,11 +11,21 @@
         if (saved === "light" || saved === "dark") scheme.content = saved;
       } catch { /* Use system colors when storage is unavailable. */ }
     </script>
-    <meta name="description" content="Explore all 279 Kruti Devansh faces with an interactive Devanagari specimen and glyph viewer.">
+    <meta name="description" content="Explore all {{ fonts | length }} Kruti Devansh faces with an interactive Devanagari specimen and glyph viewer.">
     <title>Kruti Devansh · Typeface specimen</title>
-    <link rel="stylesheet" href="{{ '/assets/specimen.css' | url }}">
-    <script type="module" src="{{ '/assets/specimen.js' | url }}"></script>
-    <script type="module" src="{{ '/assets/face-picker.bundle.js' | url }}"></script>
+    <meta name="specimen-revision" content="{{ release.revision }}">
+    <style>
+      {% for id in ['010-Regular', '050-Bold'] %}
+      @font-face {
+        font-family: "Specimen {{ id }}";
+        src: url("{{ ('/specimen-fonts/Kruti-Devansh-' + id + '.ttf') | url }}?v={{ release.revision }}") format("truetype");
+        font-display: swap;
+      }
+      {% endfor %}
+    </style>
+    <link rel="stylesheet" href="{{ '/assets/specimen.css' | url }}?v={{ release.revision }}">
+    <script type="module" src="{{ '/assets/specimen.bundle.js' | url }}?v={{ release.revision }}"></script>
+    <script type="module" src="{{ '/assets/face-picker.bundle.js' | url }}?v={{ release.revision }}"></script>
     {% macro overlayLegend() %}
       <ul class="glyph-overlay-legend" role="list" aria-label="Overlay colors">
         <li class="glyph-overlay-before">Before only</li>
@@ -48,7 +58,7 @@
             {% endfor %}
             <span id="theme-label">Theme · System</span>
           </button>
-          <p class="sidebar-note">Beta specimen <span>{% if fonts[0].sha256 %}v0.1.0-beta.1{% else %}v0.0.2{% endif %}</span></p>
+          <p class="sidebar-note">Beta specimen <span>{{ release.release }}</span></p>
         </div>
       </aside>
 
@@ -160,7 +170,7 @@
                   <details class="glyph-coverage" id="glyph-coverage" hidden>
                     <summary id="glyph-coverage-summary">Unicode coverage</summary>
                     <p id="glyph-missing"></p>
-                    <p><a href="{{ '/specimen-fonts/coverage-audit.csv' | url }}" download>Download coverage for all faces</a></p>
+                    <p><a href="{{ '/specimen-fonts/coverage-audit.csv' | url }}?v={{ release.revision }}" download>Download coverage for all faces</a></p>
                   </details>
                   <div class="glyph-symbols" id="glyph-symbols" hidden>
                     <button type="button" data-code="U+002A">Inspect * <span>U+002A</span></button>
