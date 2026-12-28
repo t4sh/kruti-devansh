@@ -8,27 +8,27 @@ From your checkout on `main`, run these commands in PowerShell.
 
 ```powershell
 git pull --ff-only
-$package = ".\previews\v0.0.3-vowel-spacing-review-r3"
+$package = ".\previews\v0.0.3-vowel-spacing-review-r4"
 Invoke-Item "$package\TTF"
 Invoke-Item "$package\Test-text.txt"
 ```
 
-The [third vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r3)
+The [fourth vowel spacing preview](previews/v0.0.3-vowel-spacing-review-r4)
 updates all 279 faces and includes the earlier corrections. Use the
-[Word test lines](previews/v0.0.3-vowel-spacing-review-r3/Test-text.txt)
+[Word test lines](previews/v0.0.3-vowel-spacing-review-r4/Test-text.txt)
 and compare the PNG proofs in the same folder.
 
-- 130 and 170 · Check the smaller chandrabindu in काठमाडौँ in all six faces.
-- 510 Bold and 590 Regular · Check the anusvara in काठमाडौं.
-- Display 440 and 480 Regular · Check नहीं and विद्यार्थी respectively.
-- 300 Bold Italic and the 570 family · Compare ब्रह्मा, भिक्षा and आश्रित.
+- Compare काठमाडौँ, काठमाडौँ? and काठमाडौँ! with काठमाडौं in all faces.
+- Check the reph in विद्यार्थी and the next vowel in विद्यार्थीमैत्री.
+- Compare नहीं, साथी, खुशी, अभी, घी, हँसी, खेती and नदी at 12 and 24 pt.
+- For 510 Bold, keep the light contact in घी as shown in the approved font.
 
 Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
 faces. The remaining 41 are TTF-only. Use one format per family.
-The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r3/index.html)
+The [offline completeness report](reports/completeness/v0.0.3-vowel-spacing-review-r4/index.html)
 lists the Unicode and outline checks for each face. Windows sign-off is pending.
 
-The [private edits archive](rebuild/v0.0.3-vowel-spacing-review-r3.zip)
+The [private edits archive](rebuild/v0.0.3-vowel-spacing-review-r4.zip)
 is a build input for `quolans-setup`. Windows testing needs only the preview.
 
 ## Get the current package from Git
