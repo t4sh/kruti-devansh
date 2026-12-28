@@ -20,10 +20,11 @@ The old stable-only sync selected v0.0.2 with 277 faces even after the approved
 
 The private beta series began at `v0.1.0-beta.1`. Increment the numeric counter
 and add a short description, for example `v0.1.0-beta.2.vowel-spacing`.
-Reserve 1.x for after beta. Keep distribution private until separately cleared.
+Reserve 1.x for after beta. The owner has separately authorized public distribution, including existing release history.
+The engineering and original-source repository remains private.
 Never change a published ZIP or reuse a version number.
 
-Follow the [release procedure](../../README.md#publish-the-next-private-beta).
+Follow the [release procedure](../../README.md#publish-the-next-beta).
 Keep the tag, ZIP, checksums, [inventory](../../releases/index.csv), grades and
 audit aligned. Keep the unpublished coverage r1 backup local. Preserve existing
 tags, source ZIPs, the separate 010 specimen and [rebuild recipes](../../rebuild).

@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 't4sh/kruti-devansh' && github.event.repository.private
+    if: github.repository == 't4sh/kruti-devansh'
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository

@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark" data-storage-key="devansh-color-scheme">
+    <script>
+      try {
+        const scheme = document.querySelector('meta[name="color-scheme"]');
+        const saved = localStorage.getItem(scheme.dataset.storageKey);
+        if (saved === "light" || saved === "dark") scheme.content = saved;
+      } catch { /* Use system colors when storage is unavailable. */ }
+    </script>
+    <meta name="description" content="Explore all 279 Kruti Devansh faces with an interactive Devanagari specimen and glyph viewer.">
+    <title>Kruti Devansh · Typeface specimen</title>
+    <link rel="stylesheet" href="{{ '/assets/specimen.css' | url }}">
+    <script type="module" src="{{ '/assets/specimen.js' | url }}"></script>
+    <script type="module" src="{{ '/assets/face-picker.bundle.js' | url }}"></script>
+    {% macro overlayLegend() %}
+      <ul class="glyph-overlay-legend" role="list" aria-label="Overlay colors">
+        <li class="glyph-overlay-before">Before only</li>
+        <li class="glyph-overlay-after">After only</li>
+        <li>Shared ink</li>
+      </ul>
+    {% endmacro %}
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to specimen</a>
+    <div class="shell">
+      <aside class="sidebar">
+        <a class="brand" href="#specimen"><span class="brand-mark devansh" lang="hi" aria-hidden="true">क</span> Kruti Devansh</a>
+        <nav aria-label="Specimen sections">
+          <a href="#specimen" aria-current="location">Specimen</a>
+          <a href="#playground">Playground</a>
+          <a href="#characters">Characters</a>
+          <a href="#glyph-viewer">Glyphs</a>
+        </nav>
+        <div class="sidebar-footer">
+          <button class="theme-toggle" type="button" id="theme-toggle" hidden>
+            {% for entry in themeIcons %}
+              <svg data-theme-icon="{{ entry.mode }}" width="18" height="18" viewBox="0 0 24 24"
+                   fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
+                   stroke-linejoin="round" aria-hidden="true" focusable="false" hidden>
+                {% for part in entry.icon %}
+                  <path d="{{ part[1].d }}"></path>
+                {% endfor %}
+              </svg>
+            {% endfor %}
+            <span id="theme-label">Theme · System</span>
+          </button>
+          <p class="sidebar-note">Beta specimen <span>{% if fonts[0].sha256 %}v0.1.0-beta.1{% else %}v0.0.2{% endif %}</span></p>
+        </div>
+      </aside>
+
+      <main class="sheet" id="main">
+        <section class="intro" id="specimen" aria-labelledby="specimen-title">
+          <div class="intro-meta"><span>Typeface specimen</span><span>Devanagari · Unicode</span></div>
+          <h1 id="specimen-title">Kruti Devansh</h1>
+          <div class="hero">
+            <div class="hero-type devansh" lang="hi">अक्षरों से<br>बनती है भाषा।</div>
+            <p class="hero-caption"><span>010 Regular</span><span lang="hi">देवनागरी</span></p>
+          </div>
+        </section>
+
+        <section class="section" id="playground" aria-labelledby="playground-title">
+          <div class="section-heading">
+            <div><h2 id="playground-title">Playground</h2><p>Set a heading and body face, then adjust the reading rhythm.</p></div>
+            <span class="section-detail">{{ fonts | length }} faces</span>
+          </div>
+          <div class="playground">
+            <form id="controls">
+              <div class="controls-title"><h3>Typography</h3><button type="reset">Reset</button></div>
+              {% set groups = [
+                { title: "Heading", id: "heading", face: "050-Bold", sliders: [
+                  { name: "Heading size", key: "heading-size", min: 24, max: 76, step: 1, value: 40, unit: "px" }
+                ] },
+                { title: "Body", id: "body", face: "010-Regular", sliders: [
+                  { name: "Text size", key: "body-size", min: 14, max: 42, step: 1, value: 23, unit: "px" },
+                  { name: "Line height", key: "leading", min: 1.15, max: 2.25, step: 0.05, value: 1.65, unit: "" },
+                  { name: "Column width", key: "measure", min: 12, max: 44, step: 1, value: 32, unit: "rem" },
+                  { name: "Paragraph space", key: "paragraph-space", min: 0, max: 2, step: 0.1, value: 0.9, unit: "em" }
+                ] }
+              ] %}
+              {% for group in groups %}
+                <fieldset>
+                  <legend>{{ group.title }}</legend>
+                  <label class="sr-only" for="{{ group.id }}-face">{{ group.title }} face</label>
+                  <select id="{{ group.id }}-face" data-face="{{ group.id }}">
+                    {% for font in fonts %}
+                      <option value="{{ font.id }}" data-file="{{ font.file }}" data-sha256="{{ font.sha256 }}"{% if font.id == group.face %} selected{% endif %}>{{ font.label }}</option>
+                    {% endfor %}
+                  </select>
+                  <div data-face-picker="{{ group.id }}-face"></div>
+                  {% for slider in group.sliders %}
+                    <div class="slider">
+                      <div class="slider-label">
+                        <label for="{{ slider.key }}">{{ slider.name }}</label>
+                        <output for="{{ slider.key }}">{{ slider.value }}{{ slider.unit }}</output>
+                      </div>
+                      <input type="range" id="{{ slider.key }}" name="{{ slider.key }}" min="{{ slider.min }}" max="{{ slider.max }}" step="{{ slider.step }}" value="{{ slider.value }}" data-unit="{{ slider.unit }}">
+                    </div>
+                  {% endfor %}
+                </fieldset>
+              {% endfor %}
+              <details class="custom">
+                <summary>Try your own text</summary>
+                <label for="custom-text">First line is the heading</label>
+                <textarea id="custom-text" rows="4" lang="hi" placeholder="यहाँ अपना पाठ लिखें"></textarea>
+              </details>
+              <p class="font-status" role="status" id="font-status"></p>
+            </form>
+            <div class="reading-surface">
+              <article id="reading" lang="hi">
+                <div id="default-sample">
+                  <h3>बदलते समय की भाषा</h3>
+                  <p>भारत एक विशाल देश है। यहाँ हर इलाक़े की अपनी बोली, अपनी लय और कहने का अपना ढंग है। हिन्दी में लिखी हुई एक छोटी-सी चिट्ठी भी किसी दूर बैठे मनुष्य को अपने घर की याद दिला सकती है।</p>
+                  <p>पुराने दस्तावेज़ों से लेकर आज की किताबों तक, अक्षर अपनी पहचान बनाए रखते हैं। एक साफ़ मात्रा, सही जगह पर बिंदी और पंक्तियों के बीच थोड़ी जगह पढ़ने को सहज बनाती है।</p>
+                  <h4>दैनिक जीवन में अक्षर</h4>
+                  <p>सुबह की ख़बर, दुकान की रसीद और रेल की टिकट में भाषा का अलग रूप दिखता है। आज की कुल राशि ₹१२३.४५ है।</p>
+                </div>
+                <div id="custom-sample" hidden><h3></h3><div></div></div>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" id="characters" aria-labelledby="characters-title">
+          <div class="section-heading">
+            <div><h2 id="characters-title">Characters</h2><p>Marks, conjuncts and numbers to check in the selected body face.</p></div>
+            <span class="section-detail" id="character-face">010 Regular</span>
+          </div>
+          <dl class="character-grid">
+            <div><dt>Vowel signs</dt><dd lang="hi">कि की कु कू कृ के कै को कौ</dd></div>
+            <div><dt>Conjuncts</dt><dd lang="hi">क्ष त्र ज्ञ श्र द्ध स्त्र</dd></div>
+            <div><dt>Nukta and nasal marks</dt><dd lang="hi">क़ ख़ ग़ ज़ फ़ ड़ ढ़ चाँद</dd></div>
+            <div><dt>Digits and currency</dt><dd lang="hi">०१२३४५६७८९ · ₹१२३.४५</dd></div>
+          </dl>
+          <section class="glyph-viewer" id="glyph-viewer" aria-labelledby="glyph-viewer-title">
+            <div class="section-heading">
+              <div>
+                <h3 id="glyph-viewer-title">Glyph viewer</h3>
+                <p>Explore every glyph in the selected body face, including shaping forms.</p>
+              </div>
+              <span class="section-detail" id="glyph-face">010 Regular</span>
+            </div>
+            <div class="glyph-panel">
+              <div class="glyph-inspector">
+                <div class="glyph-stage" id="glyph-stage"></div>
+                <div class="glyph-details" aria-live="polite" aria-atomic="true">
+                  <h4 id="glyph-name">Select a glyph</h4>
+                  <p id="glyph-unicode"></p>
+                  <dl id="glyph-metrics"></dl>
+                </div>
+              </div>
+              <div class="glyph-browser">
+                <div class="glyph-toolbar">
+                  <label for="glyph-search" class="sr-only">Search glyphs</label>
+                  <input id="glyph-search" type="search" placeholder="Search ₹, U+20B9, or glyph name">
+                  <p id="glyph-count" role="status">Loading glyphs…</p>
+                  <details class="glyph-coverage" id="glyph-coverage" hidden>
+                    <summary id="glyph-coverage-summary">Unicode coverage</summary>
+                    <p id="glyph-missing"></p>
+                    <p><a href="{{ '/specimen-fonts/coverage-audit.csv' | url }}" download>Download coverage for all faces</a></p>
+                  </details>
+                  <div class="glyph-symbols" id="glyph-symbols" hidden>
+                    <button type="button" data-code="U+002A">Inspect * <span>U+002A</span></button>
+                    <button type="button" data-code="U+00F7">Inspect ÷ <span>U+00F7</span></button>
+                    <button type="button" data-code="U+25CC">Inspect ◌ <span>U+25CC</span></button>
+                    <button type="button" data-code="U+0950">Inspect ॐ <span>U+0950</span></button>
+                    <button type="button" data-code="U+0934">Inspect ऴ <span>U+0934</span></button>
+                    <button type="button" data-code="U+0960">Inspect ॠ <span>U+0960</span></button>
+                    <button type="button" data-code="U+0961">Inspect <span lang="sa">ॡ</span> <span>U+0961</span></button>
+                    <a href="#candra-e-review">Compare candra E before and after</a>
+                    <a href="#devanagari-coverage-review">Review added and corrected Devanagari glyphs</a>
+                    <a href="#a-vowel-review">Compare short A and candra A</a>
+                    <a href="#ue-vowel-review">Compare UE and UUE</a>
+                    <a href="#aw-vowel-review">Compare AU and AW</a>
+                    <a href="#oe-vowel-review">Compare OE and OOE</a>
+                    <a href="#short-vowel-review">Compare short E and O</a>
+                    <a href="#l-sign-review">Compare vocalic L signs</a>
+                    <a href="#ll-letter-review">Compare <span lang="sa">ऌ and ॡ</span></a>
+                    <a href="#rr-letter-review">Compare ऋ and ॠ</a>
+                    <a href="#llla-review">Compare ऴ forms</a>
+                    <a href="#om-review">Compare ॐ styles</a>
+                    <a href="#dotted-circle">Dotted circle samples</a>
+                    <a href="#glyph-review">Compare ॄ</a>
+                  </div>
+                </div>
+                <div class="glyph-grid" id="glyph-grid" role="listbox" aria-label="Glyphs in the selected body face"></div>
+              </div>
+            </div>
+            <section class="glyph-review" id="candra-e-review" aria-labelledby="candra-e-title" hidden>
+              <h4 id="candra-e-title">Candra E · U+090D</h4>
+              {{ overlayLegend() }}
+              <ul class="glyph-trial-grid glyph-comparison-grid glyph-candra-grid" id="candra-e-samples"></ul>
+            </section>
+            <section class="glyph-review" id="devanagari-coverage-review" aria-labelledby="devanagari-coverage-title" hidden>
+              <h4 id="devanagari-coverage-title">Added and corrected Devanagari glyphs</h4>
+              <ul class="om-grid" id="devanagari-coverage-grid"></ul>
+            </section>
+            <section class="glyph-review" id="a-vowel-review" aria-labelledby="a-vowel-title" hidden>
+              <h4 id="a-vowel-title">Short A and candra A</h4>
+              <ul class="glyph-pair" id="a-vowel-letters"></ul>
+              <h5>With anusvara and candrabindu</h5>
+              <ul class="glyph-trial-grid glyph-nasal-grid" id="a-vowel-nasals"></ul>
+            </section>
+            <section class="glyph-review" id="ue-vowel-review" aria-labelledby="ue-vowel-title" hidden>
+              <h4 id="ue-vowel-title">UE and UUE</h4>
+              <ul class="glyph-pair" id="ue-vowel-letters"></ul>
+              <h5>Vowel signs on consonants and the dotted circle</h5>
+              <ul class="glyph-trial-grid" id="ue-vowel-signs"></ul>
+            </section>
+            <section class="glyph-review" id="aw-vowel-review" aria-labelledby="aw-vowel-title" hidden>
+              <h4 id="aw-vowel-title">AU and AW</h4>
+              <ul class="glyph-pair" id="aw-vowel-letters"></ul>
+              <h5>Vowel signs on consonants and the dotted circle</h5>
+              <ul class="glyph-trial-grid" id="aw-vowel-signs"></ul>
+            </section>
+            <section class="glyph-review" id="oe-vowel-review" aria-labelledby="oe-vowel-title" hidden>
+              <h4 id="oe-vowel-title">OE and OOE</h4>
+              <ul class="glyph-pair" id="oe-vowel-letters"></ul>
+              <h5>Vowel signs on consonants and the dotted circle</h5>
+              <ul class="glyph-trial-grid" id="oe-vowel-signs"></ul>
+            </section>
+            <section class="glyph-review" id="short-vowel-review" aria-labelledby="short-vowel-title" hidden>
+              <h4 id="short-vowel-title">Short E and O</h4>
+              <ul class="glyph-pair" id="short-vowel-letters"></ul>
+              <h5>Vowel signs on consonants and the dotted circle</h5>
+              <ul class="glyph-trial-grid" id="short-vowel-signs"></ul>
+            </section>
+            <section class="glyph-review" id="l-sign-review" aria-labelledby="l-sign-title" hidden>
+              <h4 id="l-sign-title">Vocalic L and LL vowel signs</h4>
+              <p id="l-sign-result"></p>
+              <ul class="glyph-trial-grid" id="l-sign-grid"></ul>
+            </section>
+            <section class="glyph-review" id="ll-letter-review" aria-labelledby="ll-letter-title" hidden>
+              <h4 id="ll-letter-title">Vocalic L and vocalic LL</h4>
+              <p>The letters share the outline of <span lang="hi">ल</span> above the curl. The long vowel adds a second curl below.</p>
+              <ul class="glyph-pair" id="ll-letter-comparison"></ul>
+            </section>
+            <section class="glyph-review" id="rr-letter-review" aria-labelledby="rr-letter-title" hidden>
+              <h4 id="rr-letter-title">Vocalic R and vocalic RR</h4>
+              <p>Compare the short vowel’s outline with the long vowel’s added curl.</p>
+              <ul class="glyph-pair" id="rr-letter-comparison"></ul>
+            </section>
+            <section class="glyph-review" id="llla-review" aria-labelledby="llla-review-title" hidden>
+              <h4 id="llla-review-title">Devanagari letter LLLA · U+0934</h4>
+              <p id="llla-review-result"></p>
+              <ul class="glyph-pair" id="llla-comparison"></ul>
+            </section>
+            <section class="glyph-review" id="om-review" aria-labelledby="om-review-title" hidden>
+              <h4 id="om-review-title">Om · U+0950</h4>
+              <p id="om-review-status">Select a style to inspect its outline.</p>
+              <ul class="om-grid" id="om-grid"></ul>
+            </section>
+            <section class="glyph-review" id="dotted-circle" aria-labelledby="dotted-circle-title" hidden>
+              <h4 id="dotted-circle-title">Dotted circle · U+25CC</h4>
+              <p id="dotted-circle-result"></p>
+              <ul class="dotted-circle-grid" id="dotted-circle-grid"></ul>
+            </section>
+            <section class="glyph-review" id="glyph-review" aria-labelledby="glyph-review-title" hidden>
+              <h4 id="glyph-review-title">Vocalic RR attachment · U+0944</h4>
+              <p id="glyph-review-result"></p>
+              <p>Before shows the mapping alone. After shows the same outline attached below the letter. The dashed line is the baseline.</p>
+              {{ overlayLegend() }}
+              <ul class="glyph-trial-grid glyph-comparison-grid" id="glyph-trial-grid"></ul>
+            </section>
+          </section>
+        </section>
+
+        <footer><span>Kruti Devansh</span><span>Interactive type specimen · <a href="{{ '/licenses/NotoSerifDevanagari-OFL.txt' | url }}">Noto font license</a></span></footer>
+      </main>
+    </div>
+  </body>
+</html>

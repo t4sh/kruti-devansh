@@ -1,0 +1,24 @@
+{
+  "name": "kruti-devansh-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run build && npm run serve",
+    "serve": "python3 -m http.server --bind 127.0.0.1 --directory dist ${PORT:-8080}",
+    "build": "python3 prepare-data.py && node verify-data.js && esbuild src/face-picker.jsx --bundle --minify --jsx=automatic --format=esm --outfile=src/assets/face-picker.bundle.js && eleventy && node verify-build.js",
+    "test": "node verify-build.js"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@base-ui/react": "^1.9.0",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@hugeicons/core-free-icons": "^4.4.0",
+    "@hugeicons/react": "^1.1.10",
+    "esbuild": "^0.28.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

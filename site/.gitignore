@@ -1,0 +1,5 @@
+node_modules/
+dist/
+src/assets/face-picker.bundle.js
+specimen-fonts/
+__pycache__/

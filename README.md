@@ -1,6 +1,12 @@
 # Kruti Devansh
 
-Private Windows distribution for the Kruti Devansh fonts.
+Public beta font distribution and interactive specimen for Kruti Devansh.
+
+Explore the [interactive specimen](https://t4sh.github.io/kruti-devansh/),
+including all 279 faces, the typography playground and glyph viewer.
+The Eleventy frontend and GitHub Pages instructions live in [site](site/README.md).
+The site, this repository and its release history are public.
+The source and engineering repository, `kruti-setup`, remains private.
 
 ## Current fonts
 
@@ -19,7 +25,7 @@ when a release is published. A local checkout receives those changes on pull.
 
 ## Test on Windows
 
-From the private checkout in PowerShell, run
+From the checkout in PowerShell, run
 
 ```powershell
 git pull --ff-only
@@ -30,7 +36,7 @@ Invoke-Item .\reports\completeness\index.html
 ```
 
 For a first checkout, use `git clone https://github.com/t4sh/kruti-devansh.git`
-with an account that has access.
+on any machine.
 
 - Compare काठमाडौँ, काठमाडौँ? and काठमाडौँ! with काठमाडौं in all faces.
 - Check the reph in विद्यार्थी and the next vowel in विद्यार्थीमैत्री.
@@ -57,7 +63,7 @@ Keep [rebuild](rebuild) separate from the Windows packages. The engineering
 [rebuild guide](https://github.com/t4sh/kruti-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
 uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
 
-## Publish the next private beta
+## Publish the next beta
 
 1. Give each approved iteration a new number and short name, such as
    `v0.1.0-beta.2.vowel-spacing`. Increment the numeric beta component even if
@@ -74,7 +80,7 @@ uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
    ```
 
 3. Review the updated `current/`, `releases/` and `reports/` together. Publish
-   the verified commit on main, then create a private GitHub prerelease at
+   the verified commit on main, then create a GitHub prerelease at
    that revision with the identical ZIP and checksum. Keep older assets intact.
 4. Update the approved tag, ZIP digest, specimen and audit pins in kruti-setup.
    Verify the rebuild against the new approved font hashes and check both
