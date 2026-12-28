@@ -1,0 +1,12 @@
+- id: decisions/typeface-library
+  type: decision
+  title: "One permanent folder for Typeface"
+  status: active
+- id: decisions/private-beta-series
+  type: decision
+  title: "Version and preserve private beta releases"
+  status: active
+- id: sessions/261229-typeface-beta
+  type: session
+  title: "First private beta and Typeface migration"
+  status: active

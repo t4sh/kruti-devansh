@@ -1,0 +1,1 @@
+At session start, read `.agent-memory/index.yaml` if present. Select relevant active entries by title, type and status and read those files before acting. Recheck the index when the task changes. Continue normally if the index is empty.
