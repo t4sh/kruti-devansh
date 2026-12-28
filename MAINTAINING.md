@@ -1,0 +1,96 @@
+# Maintaining Kruti Devansh
+
+Release and application-review instructions for maintainers. For downloads
+and installation, see the [project README](README.md).
+
+## Publish the next beta
+
+1. Give each approved iteration a new number and short name, such as
+   `v0.1.0-beta.2.vowel-spacing`. Increment the numeric beta component even if
+   the description changes. Reserve the 1.x series for after beta.
+2. Prepare `Kruti-Devansh-<tag>.zip` outside the checkout. Include the full
+   TTF and TTC sets, Test-text.txt, Windows-review.csv and TTC-review.csv.
+   Verify the candidate against the approved build. Install the
+   [site tooling](site/README.md#run-locally), then promote using the approved
+   digest from the repository root. The site lockfile pins the Python tools.
+
+   ```sh
+   uv run --project site --locked python tools/sync_release.py --local "$tag" "$zip" "$sha256"
+   (cd current && shasum -a 256 -c SHA256SUMS)
+   uv run --project site --locked python -m unittest discover -s tools
+   (cd site && SITE_BASE_PATH=/kruti-devansh/ npm run build)
+   ```
+
+3. Review the updated `current/`, `releases/` and `reports/` together. Publish
+   the verified commit on main, then create a GitHub prerelease at
+   that revision with the identical ZIP and checksum. Keep older assets intact.
+4. The public specimen follows current automatically; no separate snapshot or
+   site version label needs updating. Update the approved tag, ZIP digest and
+   native audit pins in private kruti-setup.
+   Verify the rebuild against the new approved font hashes and check both
+   the release sync and the private Chrome and HarfBuzz audit.
+
+**Sync Windows package** checks published and edited releases, manual runs and
+a six-hour schedule. It selects the highest numeric beta, skips drafts and
+legacy releases, and rejects duplicate version numbers or changed assets.
+To run the complete release-to-site process manually, dispatch **Sync Windows
+package** in Actions. The shared [Pages pipeline](site/README.md#release-to-site)
+validates regenerated glyph data before committing a promotion and deploying.
+The local `.github/scripts/sync-windows-package.sh` promotes package files only;
+run the site build before publishing a local promotion. Use a new version for
+a correction.
+
+## Archives and rebuilds
+
+See the [release inventory](releases/index.csv) for each original GitHub asset,
+normalized ZIP name, digest and font counts. Each published archive lives at
+`releases/<tag>/Kruti-Devansh-<tag>.zip` with its matching `.sha256` file.
+Legacy RELEASE.txt and SHA256SUMS files describe the original assets and
+expanded font trees. All earlier tags and comparison reports remain available.
+Keep the local-only coverage r1 folder outside Git.
+
+Keep [rebuild](rebuild) separate from the Windows packages. The engineering
+[rebuild guide](https://github.com/t4sh/kruti-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
+uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
+
+## Test on Windows
+
+From the checkout in PowerShell, run
+
+```powershell
+git pull --ff-only
+Get-Content .\current\RELEASE.txt
+Invoke-Item .\current\TTF
+Invoke-Item .\current\Test-text.txt
+Invoke-Item .\reports\completeness\index.html
+```
+
+For a first checkout, use `git clone https://github.com/t4sh/kruti-devansh.git`
+on any machine.
+
+- Compare काठमाडौँ, काठमाडौँ? and काठमाडौँ! with काठमाडौं in all faces.
+- Check the reph in विद्यार्थी and the next vowel in विद्यार्थीमैत्री.
+- Compare नहीं, साथी, खुशी, अभी, घी, हँसी, खेती and नदी at 12 and 24 pt.
+- For 510 Bold, keep the light contact in घी as shown in the approved font.
+
+Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
+faces. The remaining 41 are TTF-only. Use one format per family.
+
+The Windows ZIP includes the TTCs, test sheets and proofs. Extract it outside
+the checkout. The [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2)
+also has editable test lines.
+
+## Choose the 050 format
+
+- **050 TTC** — install `TTC/Kruti-Devansh-050.ttc` to get all seven styles from
+  one file.
+- **Individual 050 TTFs** — install the `TTF/Kruti-Devansh-050-*.ttf` files for
+  the styles you need. You can install all seven individually.
+
+Use one 050 format at a time. When switching formats, uninstall the current
+050 collection or individual 050 fonts first. You can install the other Kruti
+Devansh families alongside either 050 format.
+
+In Word, Regular, Bold, Italic, and Bold Italic appear under **Kruti Devansh 050**.
+Thin, Condensed, and Wide may appear as **Kruti Devansh 050 Thin**,
+**Kruti Devansh 050 Condensed**, and **Kruti Devansh 050 Wide**.

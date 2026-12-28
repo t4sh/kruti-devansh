@@ -26,6 +26,6 @@ graded all 279 faces Complete. A separate local checkout pulled the previous
 [release sync](https://github.com/t4sh/kruti-devansh/actions/runs/52386456574)
 verified the beta without rewriting it. Typeface activation was left untouched.
 
-Windows and Word sign-off remains open. Use the [test instructions](../../README.md#test-on-windows)
+Windows and Word sign-off remains open. Use the [test instructions](../../MAINTAINING.md#test-on-windows)
 and [Word text](../../current/Test-text.txt). Check the intentional light
 contact in 510 Bold घी before treating it as a regression.

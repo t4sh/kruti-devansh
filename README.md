@@ -1,128 +1,60 @@
 # Kruti Devansh
 
-Public beta font distribution and interactive specimen for Kruti Devansh.
+Unicode Devanagari fonts adapted from Kruti Dev, with repaired glyphs,
+OpenType shaping and rupee signs matched to each style.
 
-Explore the [interactive specimen](https://t4sh.github.io/kruti-devansh/),
-including all 279 faces, the typography playground and glyph viewer.
-The Eleventy frontend and GitHub Pages instructions live in [site](site/README.md).
-The site, this repository and its release history are public.
-The source and engineering repository, `kruti-setup`, remains private.
+[Try the fonts](https://t4sh.github.io/kruti-devansh/) ·
+[Download releases](https://github.com/t4sh/kruti-devansh/releases) ·
+[Report a problem](https://github.com/t4sh/kruti-devansh/issues)
 
-## Current fonts
+## Download
 
-Use [current/TTF](current/TTF) as the one folder for Typeface on macOS.
-It contains all **279 faces** as individual TTFs. Keep the folder selected across
-releases. The filenames stay stable. No installer or activation script runs.
+Choose a face in the [interactive specimen](https://t4sh.github.io/kruti-devansh/#playground)
+and download its **TTF** or **Family TTC**:
 
-The first private beta, [v0.1.0-beta.1](https://github.com/t4sh/kruti-devansh/releases/tag/v0.1.0-beta.1),
-promotes the approved vowel spacing r4 fonts unchanged. See [the active
-version](current/RELEASE.txt) and the [completeness report index](reports/completeness/index.html).
-Windows and Word sign-off for this beta is pending.
+- **TTF** — an individual style.
+- **TTC** — a collection of styles in one family, where available.
 
-The publishing checkout updates during local promotion. On another machine,
-run `git pull --ff-only` on main. GitHub Actions verifies and promotes the newest published beta, regenerates
-the specimen glyph data and deploys the site in the same workflow. A local checkout receives those changes on pull.
+These downloads follow the [current approved release](current/RELEASE.txt).
+Complete packages and earlier versions are available in [Releases](https://github.com/t4sh/kruti-devansh/releases).
 
-## Test on Windows
+## Install
 
-From the checkout in PowerShell, run
+- **Windows:** extract the download if it is zipped, then right-click the font
+  file and choose **Install**. See [Microsoft’s font installation guide](https://support.microsoft.com/en-us/word/add-a-font).
+- **macOS:** open the font file in Font Book and click **Install**.
+  See [Apple’s installation guide](https://support.apple.com/guide/font-book/install-and-validate-fonts-fntbk1000/mac).
 
-```powershell
-git pull --ff-only
-Get-Content .\current\RELEASE.txt
-Invoke-Item .\current\TTF
-Invoke-Item .\current\Test-text.txt
-Invoke-Item .\reports\completeness\index.html
-```
+Use one format per family to avoid duplicate fonts. Reopen your application
+after installation. In Word, styles such as Thin, Condensed and Wide may
+appear as separate family names.
 
-For a first checkout, use `git clone https://github.com/t4sh/kruti-devansh.git`
-on any machine.
+## Use
 
-- Compare काठमाडौँ, काठमाडौँ? and काठमाडौँ! with काठमाडौं in all faces.
-- Check the reph in विद्यार्थी and the next vowel in विद्यार्थीमैत्री.
-- Compare नहीं, साथी, खुशी, अभी, घी, हँसी, खेती and नदी at 12 and 24 pt.
-- For 510 Bold, keep the light contact in घी as shown in the approved font.
+Type or paste Unicode Devanagari text. Legacy Kruti Dev documents need text
+conversion before using these fonts. A [sample text](current/Test-text.txt)
+is included for checking rendering and PDF export.
 
-Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
-faces. The remaining 41 are TTF-only. Use one format per family.
+The web specimen also includes experimental extension glyphs in preview-only
+copies. Downloads contain the approved release fonts.
 
-The Windows ZIP includes the TTCs, test sheets and proofs. Extract it outside
-the checkout. The [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2)
-also has editable test lines.
+## Status and feedback
 
-## Archives and rebuilds
+The fonts are in beta. Visual refinement continues, and Windows Word/PDF
+sign-off for the current beta is pending.
 
-See the [release inventory](releases/index.csv) for each original GitHub asset,
-normalized ZIP name, digest and font counts. Each published archive lives at
-`releases/<tag>/Kruti-Devansh-<tag>.zip` with its matching `.sha256` file.
-Legacy RELEASE.txt and SHA256SUMS files describe the original assets and
-expanded font trees. All earlier tags and comparison reports remain available.
-Keep the local-only coverage r1 folder outside Git.
+For rendering or PDF copy-back problems, [open an issue](https://github.com/t4sh/kruti-devansh/issues)
+with the face and style, sample text, application and OS versions, and a
+screenshot if available.
 
-Keep [rebuild](rebuild) separate from the Windows packages. The engineering
-[rebuild guide](https://github.com/t4sh/kruti-setup/blob/main/docs/WINDOWS-WORD-REBUILD.md)
-uses the coverage r2 and 010 r1 ZIPs plus the r4 recipe.
+## Licensing
 
-## Publish the next beta
+Original font copyright notices are preserved. Source-font redistribution
+rights and the final project font license remain under review.
 
-1. Give each approved iteration a new number and short name, such as
-   `v0.1.0-beta.2.vowel-spacing`. Increment the numeric beta component even if
-   the description changes. Reserve the 1.x series for after beta.
-2. Prepare `Kruti-Devansh-<tag>.zip` outside the checkout. Include the full
-   TTF and TTC sets, Test-text.txt, Windows-review.csv and TTC-review.csv.
-   Verify the candidate against the approved build. With Python 3.12 and
-   fontTools 4.63.0, run the local promotion using the approved digest.
+[Website font notices](https://t4sh.github.io/kruti-devansh/licenses/) cover the
+specimen’s third-party resources. The public specimen helpers use
+[Apache-2.0](site/tools/LICENSE-Apache-2.0.txt).
 
-   ```sh
-   python3 tools/sync_release.py --local "$tag" "$zip" "$sha256"
-   (cd current && shasum -a 256 -c SHA256SUMS)
-   python3 -m unittest discover -s tools
-   ```
-
-3. Review the updated `current/`, `releases/` and `reports/` together. Publish
-   the verified commit on main, then create a GitHub prerelease at
-   that revision with the identical ZIP and checksum. Keep older assets intact.
-4. The public specimen follows current automatically; no separate snapshot or
-   site version label needs updating. Update the approved tag, ZIP digest and
-   native audit pins in private kruti-setup.
-   Verify the rebuild against the new approved font hashes and check both
-   the release sync and the private Chrome and HarfBuzz audit.
-
-**Sync Windows package** checks published and edited releases, manual runs and
-a six-hour schedule. It selects the highest numeric beta, skips drafts and
-legacy releases, and rejects duplicate version numbers or changed assets.
-To run the complete release-to-site process manually, dispatch **Sync Windows
-package** in Actions. The shared [Pages pipeline](site/README.md#release-to-site)
-validates regenerated glyph data before committing a promotion and deploying.
-The local `.github/scripts/sync-windows-package.sh` promotes package files only;
-run the site build before publishing a local promotion. Use a new version for
-a correction.
-
-## Install on Windows
-
-1. For a Git checkout, open `current/TTF/`. For a release
-   ZIP, right-click it in File Explorer, choose **Extract All**, and open the
-   extracted folder.
-2. Close Word and any other apps using Kruti Devansh. If you are replacing an
-   earlier version, remove the older copies under **Settings → Personalization
-   → Fonts** before installing the new files.
-3. Right-click the font files you want and select **Install**. If you use 050,
-   choose one of the two options below.
-4. Reopen Word and select the Kruti Devansh family and style from the font menu.
-
-[Microsoft’s guide to managing fonts in Windows](https://support.microsoft.com/en-us/windows/experience/personalization/manage-fonts-in-windows)
-
-## Choose the 050 format
-
-- **050 TTC** — install `TTC/Kruti-Devansh-050.ttc` to get all seven styles from
-  one file.
-- **Individual 050 TTFs** — install the `TTF/Kruti-Devansh-050-*.ttf` files for
-  the styles you need. You can install all seven individually.
-
-Use one 050 format at a time. When switching formats, uninstall the current
-050 collection or individual 050 fonts first. You can install the other Kruti
-Devansh families alongside either 050 format.
-
-In Word, Regular, Bold, Italic, and Bold Italic appear under **Kruti Devansh 050**.
-Thin, Condensed, and Wide may appear as **Kruti Devansh 050 Thin**,
-**Kruti Devansh 050 Condensed**, and **Kruti Devansh 050 Wide**.
+For site development and release maintenance, see the [site guide](site/README.md)
+and [maintainer guide](MAINTAINING.md).

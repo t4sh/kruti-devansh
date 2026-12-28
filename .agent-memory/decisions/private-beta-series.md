@@ -24,7 +24,7 @@ Reserve 1.x for after beta. The owner has separately authorized public distribut
 The engineering and original-source repository remains private.
 Never change a published ZIP or reuse a version number.
 
-Follow the [release procedure](../../README.md#publish-the-next-beta).
+Follow the [release procedure](../../MAINTAINING.md#publish-the-next-beta).
 Keep the tag, ZIP, checksums, [inventory](../../releases/index.csv), grades and
 audit aligned. Keep the unpublished coverage r1 backup local. Preserve existing
 tags, source ZIPs, the separate 010 specimen and [rebuild recipes](../../rebuild).
