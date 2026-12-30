@@ -11,6 +11,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,6 +50,19 @@ def write_candidate(root, tag, filename, payload):
 
 
 class CurrentTests(unittest.TestCase):
+    def test_secondary_extension_mapping_prevents_preview_import(self):
+        with TTFont(ROOT / "current/TTF/Kruti-Devansh-010-Regular.ttf") as font:
+            for table in font["cmap"].tables:
+                if table.isUnicode() and table.format != 14:
+                    table.cmap = {
+                        cp: name for cp, name in table.cmap.items()
+                        if cp not in specimen.EXTENSION_CODEPOINTS
+                    }
+            self.assertTrue(specimen.needs_preview_extensions(font, "010 Regular"))
+            font["cmap"].getcmap(0, 3).cmap[0xA8E0] = font.getBestCmap()[0x0926]
+            with self.assertRaisesRegex(ValueError, "U[+]A8E0"):
+                specimen.needs_preview_extensions(font, "010 Regular")
+
     def test_checked_in_current_is_complete_and_hash_verified(self):
         identity, fonts = specimen.current_release(ROOT)
         self.assertTrue(fonts)
@@ -129,6 +143,18 @@ class RegenerationTests(unittest.TestCase):
             output = root / "site/specimen-fonts"
             with self.assertRaisesRegex(ValueError, "partial extension coverage, missing U[+]A8E0"):
                 specimen.generate(root, output, root / "missing.zip", self.shaper)
+            self.assertFalse(output.exists())
+
+    def test_empty_native_extension_stops_generation(self):
+        with TTFont(self.output / self.filename) as font:
+            font["glyf"][font.getBestCmap()[0x11B0A]] = TTGlyphPen(None).glyph()
+            data = specimen.font_bytes(font)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_candidate(root, "v0.1.0-beta.2.empty-test", self.filename, data)
+            output = root / "site/specimen-fonts"
+            with self.assertRaisesRegex(ValueError, "U[+]11B0A"):
+                specimen.generate(root, output, None, self.shaper)
             self.assertFalse(output.exists())
 
     def test_new_release_regenerates_version_glyph_metrics_outlines_and_layouts(self):

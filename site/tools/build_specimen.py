@@ -107,6 +107,13 @@ def needs_preview_extensions(font, face):
         return False
     if len(missing) != len(EXTENSION_CODEPOINTS):
         raise ValueError(f"{face}: partial extension coverage, missing U+{missing[0]:04X}")
+    # Import writes to every Unicode map. Reject secondary-only mappings
+    # before that write can conceal an inconsistent source font.
+    for table in font["cmap"].tables:
+        if table.isUnicode() and table.format != 14:
+            existing = table.cmap.keys() & EXTENSION_CODEPOINTS
+            if existing:
+                raise ValueError(f"{face}: secondary extension mapping U+{min(existing):04X}")
     return True
 
 

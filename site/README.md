@@ -64,8 +64,9 @@ The approved `current/TTF` files are copied byte for byte into
 `specimen-fonts/approved/`. For each face, the generator checks the 86
 Vedic and Devanagari extension code points. A fully mapped face supplies its
 own preview bytes unchanged. A face with none gets the Noto-derived additions
-in the preview copy only. Partial coverage stops the build to protect existing
-outlines. Both paths validate Unicode maps, shaping and Alternate DDDA layouts.
+in the preview copy only. Partial coverage, secondary-only mappings and empty
+extension outlines stop the build. Both paths validate Unicode maps, shaping
+and Alternate DDDA layouts.
 The font notices page identifies builds that use preview additions.
 
 `tools/` contains only the approved specimen extraction, comparison and

@@ -670,6 +670,10 @@ def glyph_inventory(data: bytes) -> dict:
                 }
             )
 
+        for cp in EXTENSION_CODEPOINTS:
+            if cp in cmap and cp not in covered:
+                raise ValueError(f"Empty extension outline for U+{cp:04X} in {cmap[cp]}")
+
         mapping_disagreements = {
             cp
             for table in font["cmap"].tables
