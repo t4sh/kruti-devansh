@@ -20,11 +20,16 @@ permalink: licenses/index.html
     <main class="sheet font-notices">
       <a href="{{ '/' | url }}#playground">← Back to the specimen</a>
       <h1>Font notices</h1>
-      <p>The TTF and family TTC download buttons serve the approved current Kruti Devansh release. The notices below describe fonts used by this website and its extended preview copies.</p>
+      <p>The TTF and family TTC download buttons serve the approved current Kruti Devansh release.</p>
+      {% if release.usesPreviewExtensions == false %}
+      <h2>Native outlines</h2>
+      <p>The specimen uses the same TTF files as the downloads, including their Vedic and Devanagari extension glyphs.</p>
+      {% else %}
       <h2>Extended web specimen</h2>
       <p>The preview adds Vedic and Devanagari extension glyphs using outlines adapted from Noto Serif Devanagari. These preview-only additions retain the Noto copyright notice and SIL Open Font License 1.1.</p>
       <p>This Noto notice concerns the extended web specimen copies. It is not the license statement for the approved Kruti Devansh TTF and TTC downloads.</p>
       <p><a href="{{ '/licenses/NotoSerifDevanagari-OFL.txt' | url }}">Copyright and license for the imported outlines</a></p>
+      {% endif %}
       <h2>Interface typography</h2>
       <p>The website interface uses Inter under the SIL Open Font License 1.1.</p>
       <p><a href="{{ '/licenses/Inter-OFL.txt' | url }}">Inter copyright and license</a></p>

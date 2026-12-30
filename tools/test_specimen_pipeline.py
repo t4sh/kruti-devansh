@@ -29,7 +29,11 @@ def candidate(root, *, tag="v0.1.0-beta.2.specimen-test", advance_delta=0):
         font["hmtx"][rupee] = (advance + advance_delta, bearing)
         stream = io.BytesIO()
         font.save(stream)
-    payload = stream.getvalue()
+    write_candidate(root, tag, filename, stream.getvalue())
+    return filename, advance + advance_delta
+
+
+def write_candidate(root, tag, filename, payload):
     (root / "current/TTF").mkdir(parents=True)
     (root / "current/TTF" / filename).write_bytes(payload)
     (root / "current/SHA256SUMS").write_text(f"{specimen.sha(payload)}  ./TTF/{filename}\n")
@@ -42,7 +46,6 @@ def candidate(root, *, tag="v0.1.0-beta.2.specimen-test", advance_delta=0):
     (root / "current/RELEASE.txt").write_text(
         f"Release tag: {tag}\nAsset: {asset}\nSHA-256: {digest}\n"
     )
-    return filename, advance + advance_delta
 
 
 class CurrentTests(unittest.TestCase):
@@ -97,8 +100,36 @@ class RegenerationTests(unittest.TestCase):
         shaper = shutil.which("hb-shape")
         if not shaper:
             raise RuntimeError("Install HarfBuzz with Unicode 18 data before running these tests")
-        specimen.generate(cls.root, cls.output, specimen.reference_archive(), shaper)
+        cls.shaper = shaper
+        specimen.generate(cls.root, cls.output, None, shaper)
         build_downloads(cls.root, cls.root / "site/downloads")
+
+    def test_complete_extensions_preserve_release_bytes_without_reference(self):
+        # Reuse a fully mapped fixture so this also runs before the first native release.
+        data = (self.output / self.filename).read_bytes()
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_candidate(root, "v0.1.0-beta.2.native-test", self.filename, data)
+            output = root / "site/specimen-fonts"
+            manifest = specimen.generate(root, output, root / "missing.zip", self.shaper)
+            self.assertFalse(manifest["usesPreviewExtensions"])
+            self.assertEqual((output / self.filename).read_bytes(), data)
+            self.assertEqual((output / "approved" / self.filename).read_bytes(), data)
+            inventory = json.loads((output / "010-Regular.json").read_text())
+            self.assertEqual(len(inventory["alternateDDDA"]), 112)
+
+    def test_partial_extensions_fail_before_import_or_replacement(self):
+        with TTFont(self.output / self.filename) as font:
+            for table in font["cmap"].tables:
+                table.cmap.pop(0xA8E0, None)
+            data = specimen.font_bytes(font)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_candidate(root, "v0.1.0-beta.2.partial-test", self.filename, data)
+            output = root / "site/specimen-fonts"
+            with self.assertRaisesRegex(ValueError, "partial extension coverage, missing U[+]A8E0"):
+                specimen.generate(root, output, root / "missing.zip", self.shaper)
+            self.assertFalse(output.exists())
 
     def test_new_release_regenerates_version_glyph_metrics_outlines_and_layouts(self):
         snapshot = json.loads((self.output / "specimen-manifest.json").read_text())

@@ -32,6 +32,7 @@ for (const script of ["specimen.js", "glyph-viewer.js"]) {
   assert.doesNotMatch(readFileSync(join(outputDir, "assets", script), "utf8"), /["'`]\/(?:assets|specimen-fonts)\//);
 }
 const snapshot = JSON.parse(readFileSync(join(outputDir, "specimen-fonts/specimen-manifest.json"), "utf8"));
+assert.equal(notices.includes("NotoSerifDevanagari-OFL.txt"), snapshot.usesPreviewExtensions !== false);
 const downloads = JSON.parse(readFileSync(join(outputDir, "downloads/catalog.json"), "utf8"));
 for (const collection of Object.values(downloads.collections)) checkAsset(`downloads/TTC/${collection.file}`);
 const revision = assetRevision([

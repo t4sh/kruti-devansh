@@ -16,6 +16,7 @@ from zipfile import ZipFile
 
 from fontTools.ttLib import TTFont
 from specimen_extensions import (
+    EXTENSION_CODEPOINTS,
     REFERENCE_FILENAME,
     REFERENCE_SHA256,
     add_extension_blocks,
@@ -99,6 +100,16 @@ def reference_archive():
     return destination
 
 
+def needs_preview_extensions(font, face):
+    cmap = font.getBestCmap()
+    missing = [cp for cp in EXTENSION_CODEPOINTS if cp not in cmap]
+    if not missing:
+        return False
+    if len(missing) != len(EXTENSION_CODEPOINTS):
+        raise ValueError(f"{face}: partial extension coverage, missing U+{missing[0]:04X}")
+    return True
+
+
 def generate(root, output, reference, shaper):
     identity, fonts = current_release(root)
     catalog, audit, om_styles = [], [], []
@@ -113,7 +124,7 @@ def generate(root, output, reference, shaper):
         raise ValueError("Specimen output must not replace the current release")
     if output.exists() and not (output / "specimen-manifest.json").is_file():
         raise ValueError("Refusing to replace a folder that is not generated specimen data")
-    references = load_extension_sources(reference)
+    references = {}
     output.parent.mkdir(parents=True, exist_ok=True)
     try:
         with tempfile.TemporaryDirectory(prefix=".specimen-build-", dir=output.parent) as temporary:
@@ -130,8 +141,13 @@ def generate(root, output, reference, shaper):
                 with TTFont(io.BytesIO(data), recalcTimestamp=False) as font:
                     review = review_approved(font, data, face)
                     (approved / filename).write_bytes(data)
-                    add_extension_blocks(font, references)
-                    extended = font_bytes(font)
+                    if needs_preview_extensions(font, face):
+                        if not references:
+                            references = load_extension_sources(reference or reference_archive())
+                        add_extension_blocks(font, references)
+                        extended = font_bytes(font)
+                    else:
+                        extended = data
                     check_extension_block_shaping(font, data, extended)
                 inventory = glyph_inventory(extended)
                 coverage = inventory["coverage"]
@@ -180,6 +196,7 @@ def generate(root, output, reference, shaper):
             identity_after, fonts_after = current_release(root)
             if (identity, fonts) != (identity_after, fonts_after):
                 raise ValueError("Current release changed during specimen generation")
+            identity["usesPreviewExtensions"] = bool(references)
             identity["files"] = {
                 p.name: sha(p.read_bytes()) for p in sorted(stage.iterdir()) if p.is_file()
             }
@@ -211,7 +228,7 @@ def main():
         raise SystemExit(
             "Install HarfBuzz with Unicode 18 data (14.5 or newer); see site/README.md."
         )
-    generate(args.repo_root, args.output, args.reference or reference_archive(), shaper)
+    generate(args.repo_root, args.output, args.reference, shaper)
 
 
 if __name__ == "__main__":

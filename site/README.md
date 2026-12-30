@@ -19,9 +19,10 @@ portless run --name devansh npm run dev
 Open https://devansh.test. Every build regenerates the specimen before serving.
 Use `npm run serve` to serve an existing build.
 
-The generator downloads the checksum-pinned Noto Serif Devanagari v2.006
-reference ZIP into ignored `.cache/`. `NOTO_ARCHIVE` can point to an existing
-copy. Python dependencies are pinned in `uv.lock`.
+For releases without native extensions, the generator downloads the
+checksum-pinned Noto Serif Devanagari v2.006 reference ZIP into ignored
+`.cache/`. `NOTO_ARCHIVE` can point to an existing copy. Fully native releases
+do not need this archive. Python dependencies are pinned in `uv.lock`.
 
 ## Release to site
 
@@ -60,10 +61,12 @@ SITE_BASE_PATH=/kruti-devansh/ npm run build
 ## Font and code boundaries
 
 The approved `current/TTF` files are copied byte for byte into
-`specimen-fonts/approved/`. Separate specimen-only copies add the existing
-Noto-derived Vedic and Devanagari extension blocks. The build checks that this
-step preserves the original Hindi and currency shaping. The browser loads
-faces and glyph inventories on selection.
+`specimen-fonts/approved/`. For each face, the generator checks the 86
+Vedic and Devanagari extension code points. A fully mapped face supplies its
+own preview bytes unchanged. A face with none gets the Noto-derived additions
+in the preview copy only. Partial coverage stops the build to protect existing
+outlines. Both paths validate Unicode maps, shaping and Alternate DDDA layouts.
+The font notices page identifies builds that use preview additions.
 
 `tools/` contains only the approved specimen extraction, comparison and
 extension helpers, licensed under [Apache-2.0](tools/LICENSE-Apache-2.0.txt).

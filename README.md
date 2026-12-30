@@ -35,8 +35,9 @@ Type or paste Unicode Devanagari text. Legacy Kruti Dev documents need text
 conversion before using these fonts. A [sample text](current/Test-text.txt)
 is included for checking rendering and PDF export.
 
-The web specimen also includes experimental extension glyphs in preview-only
-copies. Downloads contain the approved release fonts.
+The web specimen uses native extension glyphs when the release includes
+them. Older releases show additional glyphs in the preview only. Downloads
+always contain the approved release fonts.
 
 ## Status and feedback
 
