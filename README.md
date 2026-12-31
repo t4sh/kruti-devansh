@@ -1,7 +1,8 @@
 # Kruti Devansh
 
-Unicode Devanagari fonts adapted from Kruti Dev, with repaired glyphs,
-OpenType shaping and rupee signs matched to each style.
+Kruti Devansh adapts the legacy Kruti Dev typeface family for modern Unicode
+text. Aeyeit refined the letterforms and spacing, added OpenType shaping and
+extended the character set with Devanagari and Vedic signs.
 
 [Try the fonts](https://t4sh.github.io/kruti-devansh/) ·
 [Download releases](https://github.com/t4sh/kruti-devansh/releases) ·
@@ -41,8 +42,10 @@ always contain the approved release fonts.
 
 ## Status and feedback
 
-The fonts are in beta. Visual refinement continues, and Windows Word/PDF
-sign-off for the current beta is pending.
+See the [current release](current/RELEASE.txt) for the exact version.
+Word can insert dotted circles around some alternate DDDA and AY sequences.
+Chrome may reorder text copied from Word PDFs. Keep the original Unicode
+document for editing and text exchange.
 
 For rendering or PDF copy-back problems, [open an issue](https://github.com/t4sh/kruti-devansh/issues)
 with the face and style, sample text, application and OS versions, and a
@@ -50,8 +53,10 @@ screenshot if available.
 
 ## Licensing
 
-Original font copyright notices are preserved. Source-font redistribution
-rights and the final project font license remain under review.
+The project aims to keep Kruti Devansh free to use in the spirit of the
+long circulation of Kruti Dev. Original notices, including attribution to
+More Services, are preserved. Source-font redistribution rights and the
+final project font license remain under review.
 
 [Website font notices](https://t4sh.github.io/kruti-devansh/licenses/) cover the
 specimen’s third-party resources. The public specimen helpers use

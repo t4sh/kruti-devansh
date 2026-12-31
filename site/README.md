@@ -31,7 +31,9 @@ edited, on its six-hour schedule, or when manually dispatched. It calls the
 Pages workflow explicitly on `main` with release synchronization enabled.
 This also handles release events arriving on tag refs:
 
-1. Select and verify the newest published beta using `tools/sync_release.py`.
+1. Select the highest published stable version (1.0.0 or later), falling back
+   to numbered betas until the first stable release. Verify the archive and
+   compare packaged WOFF2 tables with their TTFs using `tools/sync_release.py`.
 2. Stage its current TTFs, checksums, release record and completeness reports.
 3. Regenerate all specimen fonts, outlines, Unicode mappings, glyph metrics,
    mark-position comparison panels, the coverage CSV and Alternate DDDA layouts.
@@ -40,7 +42,7 @@ This also handles release events arriving on tag refs:
 5. Commit and push the validated promotion, then deploy the generated site.
 
 A bot push is not expected to trigger another workflow: the release workflow
-dispatches Pages explicitly on main using `GITHUB_TOKEN` with Actions write access. No new beta is created by this automation. Existing
+dispatches Pages explicitly on main using `GITHUB_TOKEN` with Actions write access. No release is created by this automation. Existing
 archives are immutable, and older or draft releases cannot downgrade current.
 
 Ordinary main pushes affecting `site/` or `current/` also rebuild and deploy.

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       sync_release:
-        description: Promote the newest published beta before building the site
+        description: Promote the newest published stable release or beta before building the site
         type: boolean
         required: false
         default: false
@@ -51,7 +51,7 @@ jobs:
           cache-dependency-glob: site/uv.lock
       - name: Install the locked specimen environment
         run: uv sync --locked
-      - name: Promote the latest published beta
+      - name: Promote the latest eligible release
         if: inputs.sync_release
         working-directory: .
         env:

@@ -58,7 +58,7 @@
             {% endfor %}
             <span id="theme-label">Theme · System</span>
           </button>
-          <p class="sidebar-note">Beta specimen <span>{{ release.release }}</span></p>
+          <p class="sidebar-note">{% if "-beta." in release.release %}Beta specimen{% else %}Stable release{% endif %} <span>{{ release.release }}</span></p>
         </div>
       </aside>
 

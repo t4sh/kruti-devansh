@@ -30,9 +30,24 @@ and installation, see the [project README](README.md).
    Verify the rebuild against the new approved font hashes and check both
    the release sync and the private Chrome and HarfBuzz audit.
 
+## Stable release automation
+
+After stable approval, use the same validation and promotion steps with a
+final tag such as `v1.0.0` and a regular GitHub release. The archive must
+include a lossless `WOFF2/<stem>.woff2` for each `TTF/<stem>.ttf`. Use Brotli
+without glyph transforms so the decompressed font tables match the desktop
+files, apart from checksum adjustment and the compression flag. Stable TTFs
+and TTC members require a revision of at least 1 and final name ID 5 strings
+such as `Version 1.000`. Renaming a beta ZIP cannot satisfy these checks.
+WOFF2 files ship in the ZIP. The specimen still serves the exact TTFs and TTCs.
+
 **Sync Windows package** checks published and edited releases, manual runs and
-a six-hour schedule. It selects the highest numeric beta, skips drafts and
-legacy releases, and rejects duplicate version numbers or changed assets.
+a six-hour schedule. It prefers the highest numeric stable `vMAJOR.MINOR.PATCH`
+with major version 1 or higher. Until then it selects the newest numbered
+0.x beta marked as a prerelease. It skips drafts, release candidates, legacy
+0.x stable tags and mismatched GitHub prerelease flags. A beta cannot replace
+an active stable release. Conflicting beta numbers or changed assets stop sync.
+Automation consumes published releases. It never creates tags or publishes packages.
 To run the complete release-to-site process manually, dispatch **Sync Windows
 package** in Actions. The shared [Pages pipeline](site/README.md#release-to-site)
 validates regenerated glyph data before committing a promotion and deploying.

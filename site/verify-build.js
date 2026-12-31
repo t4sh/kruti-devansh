@@ -49,5 +49,7 @@ for (const [, font] of html.matchAll(/url\("([^"#]+\.ttf\?v=[^"]+)"\)/g)) {
   assert.equal(new URL(font, origin).searchParams.get("v"), revision);
 }
 assert.ok(html.includes(snapshot.release), "The displayed version differs from the specimen data");
+assert.ok(html.includes(snapshot.release.includes("-beta.") ? "Beta specimen" : "Stable release"),
+  "The release channel label differs from the specimen data");
 assert.ok(existsSync(join(outputDir, ".nojekyll")));
 console.log(`Verified HTML, CSS, glyph inventories and ${catalog.length * 2} font URLs under ${basePath}`);

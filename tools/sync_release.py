@@ -1,8 +1,9 @@
-"""Promote one verified private beta without expanding historical packages."""
+"""Promote a verified beta or stable release without expanding historical packages."""
 
 import argparse
 import csv
 import hashlib
+import io
 import json
 import os
 import re
@@ -18,21 +19,27 @@ from fontTools.ttLib import TTCollection, TTFont
 ROOT = Path(__file__).resolve().parents[1]
 REPO = "t4sh/kruti-devansh"
 BETA = re.compile(r"v0\.([1-9]\d*)\.(0|[1-9]\d*)-beta\.([1-9]\d*)(?:\.[a-z][a-z0-9-]*)?", re.ASCII)
+STABLE = re.compile(r"v([1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", re.ASCII)
 FONT = re.compile(r"(TTF/Kruti-Devansh-[A-Za-z0-9-]+\.ttf|TTC/Kruti-Devansh-[A-Za-z0-9-]+\.ttc)")
+WEB = re.compile(r"WOFF2/Kruti-Devansh-[A-Za-z0-9-]+\.woff2")
 
 
 def version(tag):
+    match = STABLE.fullmatch(tag)
+    if match:
+        return tuple(map(int, match.groups()))
     match = BETA.fullmatch(tag)
     if not match:
-        raise ValueError(f"Invalid beta tag {tag}")
-    return tuple(map(int, match.groups()))
+        raise ValueError(f"Invalid release tag {tag}")
+    return (0, *map(int, match.groups()))
 
 
 def latest(releases):
     found = {}
     for release in releases:
         tag = release["tag_name"]
-        if release["draft"] or not release["prerelease"] or not BETA.fullmatch(tag):
+        pattern = BETA if release["prerelease"] else STABLE
+        if release["draft"] or not pattern.fullmatch(tag):
             continue
         key = version(tag)
         if key in found and found[key]["tag_name"] != tag:
@@ -45,7 +52,57 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def unpack(archive, dest):
+def verify_stable_identity(font):
+    """A renamed beta archive must never become a stable desktop or web release."""
+    versions = [record.toUnicode() for record in font["name"].names if record.nameID == 5]
+    if (
+        font["head"].fontRevision < 1
+        or not versions
+        or any(
+            not re.match(r"Version [1-9][0-9]*\.[0-9]+\b", value)
+            or re.search(r"alpha|beta|candidate|private|review|\brc\b|\brc[0-9]", value, re.I)
+            for value in versions
+        )
+    ):
+        raise ValueError(f"Non-stable version in {font['name'].getDebugName(6)}")
+
+
+def verify_webfonts(package, *, required):
+    """Match the lossless web package to its desktop tables before promotion."""
+    names = package.namelist()
+    web = {name for name in names if WEB.fullmatch(name)}
+    if not web and not required:
+        return
+    pairs = {
+        f"WOFF2/{PurePosixPath(name).stem}.woff2": name
+        for name in names if name.startswith("TTF/") and FONT.fullmatch(name)
+    }
+    if not pairs or web != pairs.keys():
+        raise ValueError("Incomplete or unexpected WOFF2 set")
+    for name, desktop in pairs.items():
+        with (
+            TTFont(io.BytesIO(package.read(desktop)), lazy=True) as ttf,
+            TTFont(io.BytesIO(package.read(name)), lazy=True) as font,
+        ):
+            if (
+                font.flavor != "woff2"
+                or ttf.flavor
+                or font.reader.tables.keys() != ttf.reader.tables.keys()
+            ):
+                raise ValueError(f"Invalid WOFF2 tables in {name}")
+            for tag in ttf.reader.tables:
+                a, b = ttf.reader[tag], font.reader[tag]
+                if tag == "head":
+                    # Ignore the checksum adjustment and lossless compression bit.
+                    a, b = (
+                        value[:8] + value[12:16] + bytes([value[16] | 8]) + value[17:]
+                        for value in (a, b)
+                    )
+                if a != b:
+                    raise ValueError(f"WOFF2 differs from desktop {tag} in {name}")
+
+
+def unpack(archive, dest, *, stable=False):
     seen = set()
     with ZipFile(archive) as package:
         for info in package.infolist():
@@ -61,6 +118,8 @@ def unpack(archive, dest):
             ):
                 raise ValueError(f"Unsafe or duplicate ZIP entry {name}")
             seen.add(name.casefold())
+            if name.lower().endswith((".woff", ".woff2")) and not WEB.fullmatch(name):
+                raise ValueError(f"Unexpected web font path {name}")
             if name.lower().endswith((".ttf", ".ttc", ".otf")) and not FONT.fullmatch(name):
                 raise ValueError(f"Unexpected font path {name}")
             if FONT.fullmatch(name) or name == "Test-text.txt":
@@ -72,6 +131,7 @@ def unpack(archive, dest):
             or not {"test-text.txt", "windows-review.csv", "ttc-review.csv"} <= seen
         ):
             raise ValueError("Corrupt or incomplete Windows package")
+        verify_webfonts(package, required=stable)
     fonts = sorted((dest / "TTF").glob("*.ttf"))
     collections = sorted((dest / "TTC").glob("*.ttc"))
     if (len(fonts), len(collections)) != (279, 49):
@@ -79,10 +139,15 @@ def unpack(archive, dest):
     names, members = set(), []
     for path in fonts:
         with TTFont(path, lazy=True) as font:
+            if stable:
+                verify_stable_identity(font)
             names.add(font["name"].getDebugName(6))
     for path in collections:
         with TTCollection(path, lazy=True) as collection:
-            members.extend(font["name"].getDebugName(6) for font in collection)
+            for font in collection:
+                if stable:
+                    verify_stable_identity(font)
+                members.append(font["name"].getDebugName(6))
     if (
         None in names
         or len(names) != len(fonts)
@@ -113,7 +178,7 @@ def promote(tag, archive, digest, stage):
         raise ValueError(f"Refusing to replace {target}")
     if active == tag and marker.read_text().splitlines()[-1] != f"SHA-256: {digest}":
         raise ValueError("Published release changed in place")
-    fonts = unpack(archive, stage)
+    fonts = unpack(archive, stage, stable=bool(STABLE.fullmatch(tag)))
     sums = "".join(f"{sha(p)}  ./TTF/{p.name}\n" for p in fonts)
     record = f"Release tag: {tag}\nAsset: {name}\nSHA-256: {digest}\n"
     index = releases / "index.csv"
@@ -190,7 +255,7 @@ def main():
             )
             release = latest(item for page in json.loads(response) for item in page)
             if release is None:
-                print("No published beta to sync")
+                print("No eligible published release to sync")
                 return
             tag = release["tag_name"]
             name = f"Kruti-Devansh-{tag}.zip"
