@@ -231,7 +231,7 @@ def promote(tag, archive, digest, stage):
             or (current / "SHA256SUMS").read_text() != sums
             or any(not (current / "TTF" / p.name).is_file() for p in fonts)
             or (current / "Test-text.txt").read_bytes() != (stage / "Test-text.txt").read_bytes()
-            or (report / "completeness.json").read_text() != payload
+            or (report / "completeness.json").read_text(encoding="utf-8") != payload
         ):
             raise ValueError("Active release differs from the archive")
         print(f"Verified {tag} already active with {len(fonts)} faces")
@@ -244,9 +244,9 @@ def promote(tag, archive, digest, stage):
         with index.open("a", newline="") as stream:
             csv.writer(stream, lineterminator="\n").writerow(row)
     report.mkdir(parents=True, exist_ok=True)
-    (report / "completeness.json").write_text(payload)
-    (report / "index.html").write_text(grades.html_report(data))
-    (report.parent / "index.html").write_text(grades.overview_html())
+    (report / "completeness.json").write_text(payload, encoding="utf-8")
+    (report / "index.html").write_text(grades.html_report(data), encoding="utf-8")
+    (report.parent / "index.html").write_text(grades.overview_html(), encoding="utf-8")
     for p in fonts:
         p.replace(current / "TTF" / p.name)
     for obsolete in old.keys() - {p.name for p in fonts}:

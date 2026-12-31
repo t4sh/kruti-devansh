@@ -1,3 +1,3 @@
-Release tag: v0.1.0-beta.2.native-outlines
-Asset: Kruti-Devansh-v0.1.0-beta.2.native-outlines.zip
-SHA-256: fc28c0aaf4bcc6ce3079d5d09cca6074060f60e51886004e8b469eacf3666d8d
+Release tag: v0.1.0-beta.3.hardening
+Asset: Kruti-Devansh-v0.1.0-beta.3.hardening.zip
+SHA-256: 77a0e1cea702641059bcb8ca5418b36742cbad96717e54d5392d71b11f063b87
