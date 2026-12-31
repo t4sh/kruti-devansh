@@ -102,7 +102,22 @@ def verify_webfonts(package, *, required):
                     raise ValueError(f"WOFF2 differs from desktop {tag} in {name}")
 
 
-def unpack(archive, dest, *, stable=False):
+UPRIGHTS = {
+    "Kruti-Devansh-040.ttc": "KrutiDevansh040-Bold",
+    "Kruti-Devansh-500.ttc": "KrutiDevansh500-Regular",
+    "Kruti-Devansh-540.ttc": "KrutiDevansh540-Regular",
+}
+
+
+def inventory(tag):
+    """Return desktop faces and collection members for this release generation."""
+    return (282, 241) if version(tag) >= version("v0.1.0-beta.3") else (279, 238)
+
+
+def unpack(archive, dest, *, tag):
+    stable = bool(STABLE.fullmatch(tag))
+    face_count, member_count = inventory(tag)
+    required = UPRIGHTS.copy() if face_count == 282 else {}
     seen = set()
     with ZipFile(archive) as package:
         for info in package.infolist():
@@ -131,11 +146,11 @@ def unpack(archive, dest, *, stable=False):
             or not {"test-text.txt", "windows-review.csv", "ttc-review.csv"} <= seen
         ):
             raise ValueError("Corrupt or incomplete Windows package")
-        verify_webfonts(package, required=stable)
+        verify_webfonts(package, required=stable or bool(required))
     fonts = sorted((dest / "TTF").glob("*.ttf"))
     collections = sorted((dest / "TTC").glob("*.ttc"))
-    if (len(fonts), len(collections)) != (279, 49):
-        raise ValueError("Expected 279 TTFs and 49 TTCs")
+    if (len(fonts), len(collections)) != (face_count, 49):
+        raise ValueError(f"Expected {face_count} TTFs and 49 TTCs")
     names, members = set(), []
     for path in fonts:
         with TTFont(path, lazy=True) as font:
@@ -147,12 +162,16 @@ def unpack(archive, dest, *, stable=False):
             for font in collection:
                 if stable:
                     verify_stable_identity(font)
-                members.append(font["name"].getDebugName(6))
+                ps = font["name"].getDebugName(6)
+                members.append(ps)
+                if path.name in required and required[path.name] == ps:
+                    del required[path.name]
     if (
         None in names
         or len(names) != len(fonts)
         or len(set(members)) != len(members)
-        or len(members) != 238
+        or len(members) != member_count
+        or required
         or not set(members) <= names
     ):
         raise ValueError("Unexpected PostScript names or collection membership")
@@ -178,13 +197,13 @@ def promote(tag, archive, digest, stage):
         raise ValueError(f"Refusing to replace {target}")
     if active == tag and marker.read_text().splitlines()[-1] != f"SHA-256: {digest}":
         raise ValueError("Published release changed in place")
-    fonts = unpack(archive, stage, stable=bool(STABLE.fullmatch(tag)))
+    fonts = unpack(archive, stage, tag=tag)
     sums = "".join(f"{sha(p)}  ./TTF/{p.name}\n" for p in fonts)
     record = f"Release tag: {tag}\nAsset: {name}\nSHA-256: {digest}\n"
     index = releases / "index.csv"
     with index.open(newline="") as stream:
         rows = list(csv.reader(stream))
-    row = [tag, "published", name, name, digest, "279", "49"]
+    row = [tag, "published", name, name, digest, str(len(fonts)), "49"]
     existing = [item for item in rows if item[0] == tag]
     if existing and existing != [row]:
         raise ValueError("Release index conflicts with candidate")

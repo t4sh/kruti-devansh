@@ -88,8 +88,11 @@ on any machine.
 - Compare नहीं, साथी, खुशी, अभी, घी, हँसी, खेती and नदी at 12 and 24 pt.
 - For 510 Bold, keep the light contact in घी as shown in the approved font.
 
-Use the 279 TTFs for a full pass. The 49 TTCs contain 238 of those same
-faces. The remaining 41 are TTF-only. Use one format per family.
+Use all TTFs for a full pass. Betas 1 and 2 have 279 faces, including 238
+in 49 TTCs. From beta 3 onward, sync expects 282 TTFs, 282 matching WOFF2s
+and 241 members in 49 TTCs. Verify 040 Bold, 500 Regular and 540 Regular
+in their respective collections. The remaining 41 faces are TTF-only.
+Use one format per family.
 
 The Windows ZIP includes the TTCs, test sheets and proofs. Extract it outside
 the checkout. The [Devanagari specimen atlas in Figma](https://www.figma.com/design/hwlKQ7YKdlGhSDkTQ4bpNF?node-id=3-2)

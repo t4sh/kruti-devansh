@@ -16,6 +16,12 @@ def release(tag, *, draft=False, prerelease=True):
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_release_inventory_changes_only_from_beta_three(self):
+        for tag in ("v0.1.0-beta.1", "v0.1.0-beta.2.native-outlines"):
+            self.assertEqual(sync.inventory(tag), (279, 238))
+        for tag in ("v0.1.0-beta.3.hardening", "v0.1.0-beta.10", "v1.0.0"):
+            self.assertEqual(sync.inventory(tag), (282, 241))
+
     def test_published_stable_wins_numerically_and_cannot_be_downgraded(self):
         winner = release("v1.10.0", prerelease=False)
         beta = release("v0.99.0-beta.42")
@@ -111,4 +117,4 @@ class ReleaseTests(unittest.TestCase):
                     for member in entries:
                         archive.writestr(member, b"invalid")
                 with self.assertRaises(ValueError):
-                    sync.unpack(path, Path(tmp))
+                    sync.unpack(path, Path(tmp), tag="v0.1.0-beta.3.hardening")
